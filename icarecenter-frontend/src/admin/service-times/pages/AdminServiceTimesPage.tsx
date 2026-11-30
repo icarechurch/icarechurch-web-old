@@ -23,11 +23,13 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import {
-  type ServiceTime,
-  type ServiceTimeInsert,
   useServiceTimeMutations,
   useServiceTimes,
 } from "@/domains/service-times/hooks/useServiceTimes";
+import type {
+  ServiceTime,
+  ServiceTimeInsert,
+} from "@/domains/service-times/model/service-times.types";
 import {
   INITIAL_FORM_STATE,
   REQUIRED_FIELDS,
@@ -40,6 +42,13 @@ import {
   swapItems,
 } from "@/admin/service-times/service-times.constants";
 
+type ServiceTimeForm = {
+  name: string;
+  time: string;
+  description: string;
+  audience: string;
+};
+
 export function AdminServiceTimesPage() {
   const { data: serviceTimes, isLoading } = useServiceTimes();
   const {
@@ -50,7 +59,7 @@ export function AdminServiceTimesPage() {
   } = useServiceTimeMutations();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ServiceTime | null>(null);
-  const [form, setForm] = useState(INITIAL_FORM_STATE);
+  const [form, setForm] = useState<ServiceTimeForm>(INITIAL_FORM_STATE);
   const [draggedItem, setDraggedItem] = useState<string | null>(null);
   const [orderedItems, setOrderedItems] = useState<ServiceTime[]>([]);
   const [deleteId, setDeleteId] = useState<string | null>(null);
