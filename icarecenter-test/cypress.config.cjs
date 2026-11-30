@@ -25,7 +25,7 @@ module.exports = defineConfig({
     baseUrl:
       process.env.CYPRESS_SKIP_BASE_URL === "true"
         ? undefined
-        : "http://localhost:8080",
+        : "http://localhost:3000",
     specPattern: join(__dirname, "e2e/**/*.cy.{js,jsx,ts,tsx}"),
     supportFile: join(__dirname, "support/e2e.js"),
     screenshotsFolder: join(__dirname, "screenshots"),
@@ -39,12 +39,4 @@ module.exports = defineConfig({
     },
   },
 
-  component: {
-    specPattern: join(__dirname, "component/**/*.cy.{js,jsx,ts,tsx}"),
-    supportFile: join(__dirname, "support/component.js"),
-    devServer: {
-      framework: "react",
-      bundler: "vite",
-    },
-  },
 });

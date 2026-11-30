@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+      - development
   workflow_dispatch:
 
 permissions:
@@ -16,8 +17,8 @@ concurrency:
 
 env:
   NODE_VERSION: "22.23.4"
-  VITE_SUPABASE_URL: https://ci.invalid
-  VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
+  NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
 
 jobs:
   validate:
@@ -51,20 +52,22 @@ jobs:
         working-directory: icarecenter-frontend
       - run: npm run test:architecture -- --config trashAssetsBeforeRuns=false
         working-directory: icarecenter-frontend
-      - name: Start Vite for browser tests
-        run: npm run dev -- --host 127.0.0.1 > /tmp/icare-vite.log 2>&1 &
+      - name: Start Next.js for browser tests
+        run: npm run dev -- --hostname 127.0.0.1 > /tmp/icare-next.log 2>&1 &
         working-directory: icarecenter-frontend
-      - name: Wait for Vite
-        run: curl --fail --silent --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080 >/dev/null
+      - name: Wait for Next.js
+        run: curl --fail --silent --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000 >/dev/null
       - run: npx cypress run --config-file ../icarecenter-test/cypress.config.cjs --spec ../icarecenter-test/e2e/sermons/youtube-livestream.cy.ts
         working-directory: icarecenter-frontend
-      - run: npm run build:ssr
+      - run: npm run build
         working-directory: icarecenter-frontend
-      - name: Print Vite diagnostics on failure
+      - run: npm run test:ssr:production
+        working-directory: icarecenter-frontend
+      - name: Print Next.js diagnostics on failure
         if: failure()
         run: |
-          if [ -f /tmp/icare-vite.log ]; then
-            cat /tmp/icare-vite.log
+          if [ -f /tmp/icare-next.log ]; then
+            cat /tmp/icare-next.log
           else
-            echo "No Vite log was created."
+            echo "No Next.js log was created."
           fi
