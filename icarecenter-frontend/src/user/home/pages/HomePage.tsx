@@ -1,5 +1,4 @@
-import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link } from "@/shared/navigation";
 import { CareGrid } from "@/user/ministries/components/CareGrid";
 import { EventPopup } from "@/user/home/components/EventPopup";
 import { Layout } from "@/shared/components/layout/Layout";
@@ -12,11 +11,9 @@ const Index = () => {
 
   return (
     <Layout hideNavbarUntilSection="about">
-      <Helmet>
-        <script type="application/ld+json">
-          {JSON.stringify(createChurchStructuredData(churchInfo ?? null))}
-        </script>
-      </Helmet>
+      <script type="application/ld+json">
+        {JSON.stringify(createChurchStructuredData(churchInfo ?? null))}
+      </script>
       <EventPopup />
 
       <section

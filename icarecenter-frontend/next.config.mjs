@@ -16,7 +16,7 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   turbopack: { root: process.cwd() },
-  async headers() {
+  headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
 };

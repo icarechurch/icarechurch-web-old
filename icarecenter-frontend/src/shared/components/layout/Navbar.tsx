@@ -1,6 +1,6 @@
 import { Menu, Settings, User, X } from "lucide-react";
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "@/shared/navigation";
 import {
   Accordion,
   AccordionContent,

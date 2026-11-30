@@ -1,6 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/shared/navigation";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Layout } from "@/shared/components/layout/Layout";
