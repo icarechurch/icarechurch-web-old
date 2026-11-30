@@ -1,3 +1,19 @@
+import path from "node:path";
+import nextEnv from "@next/env";
+
+const { loadEnvConfig } = nextEnv;
+
+const projectDirectory = process.cwd();
+
+// Keep local workspaces that still store the legacy root .env working while
+// deployment configuration moves to Next.js' NEXT_PUBLIC_* names.
+loadEnvConfig(
+  path.resolve(projectDirectory, ".."),
+  process.env.NODE_ENV !== "production",
+  undefined,
+  true
+);
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -14,6 +30,13 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: {
+    NEXT_PUBLIC_SUPABASE_URL:
+      process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.VITE_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  },
   reactStrictMode: true,
   turbopack: { root: process.cwd() },
   headers() {
