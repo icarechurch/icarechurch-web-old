@@ -53,8 +53,8 @@ Before you begin, ensure you have the following installed:
    Edit `.env.local` and add your Supabase credentials:
 
    ```env
-   VITE_SUPABASE_URL=your_supabase_project_url
-   VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
    ```
 
 4. **Set up Supabase**
@@ -69,7 +69,7 @@ Before you begin, ensure you have the following installed:
    npm run dev
    ```
 
-   The app will be available at `http://localhost:5173`
+   The app will be available at `http://localhost:3000`
 
 ### VS Code Extensions (Recommended)
 
@@ -535,12 +535,12 @@ Currently, the project uses manual testing. Automated tests are planned for futu
 - [ ] Check browser console for errors
 - [ ] Test with different browsers (Chrome, Firefox, Safari)
 
-### Future: Automated Testing
+### Automated Testing
 
-Planned testing stack:
-- **Vitest** - Unit testing
-- **React Testing Library** - Component testing
-- **Playwright** - E2E testing
+The current testing stack includes:
+- **Cypress** - Browser and end-to-end testing
+- **Deno** - Supabase Edge Function tests
+- **Next SSR smoke tests** - Initial HTML and security-header checks
 
 ## Building
 
@@ -558,20 +558,21 @@ Builds the app in development mode with source maps.
 npm run build
 ```
 
-Creates an optimized production build in the `dist/` folder.
+Creates an optimized production build in the `.next/` folder.
 
-### Preview Production Build
+### Run the Production Build
 
 ```bash
-npm run preview
+npm run start
 ```
 
-Serves the production build locally for testing.
+Serves the Next.js production build locally for testing. Run `npm run build`
+first, then verify the server-rendered response with `npm run test:ssr:production`.
 
 ### Build Output
 
 ```
-dist/
+.next/
 ├── assets/
 │   ├── index-[hash].js
 │   ├── index-[hash].css
@@ -580,21 +581,23 @@ dist/
 └── _redirects
 ```
 
+Next.js also serves the server-rendered route output from this build directory.
+
 ## Troubleshooting
 
 ### Common Issues
 
 #### Port Already in Use
 
-**Error**: `Port 5173 is already in use`
+**Error**: `Port 3000 is already in use`
 
 **Solution**:
 ```bash
-# Kill process on port 5173
-npx kill-port 5173
+# Kill process on port 3000
+npx kill-port 3000
 
 # Or use a different port
-npm run dev -- --port 3000
+npm run dev -- --port 3001
 ```
 
 #### TypeScript Errors
@@ -630,8 +633,8 @@ npm run typecheck
 rm -rf node_modules package-lock.json
 npm install
 
-# Clear Vite cache
-rm -rf node_modules/.vite
+# Clear the Next.js build cache
+rm -rf .next
 npm run dev
 ```
 
@@ -660,7 +663,7 @@ npm run dev
 - **Documentation**: Check this guide and other docs
 - **Supabase Docs**: [supabase.com/docs](https://supabase.com/docs)
 - **React Docs**: [react.dev](https://react.dev)
-- **Vite Docs**: [vitejs.dev](https://vitejs.dev)
+- **Next.js Docs**: [nextjs.org/docs](https://nextjs.org/docs)
 - **GitHub Issues**: Report bugs and request features
 
 ## Best Practices

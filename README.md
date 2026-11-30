@@ -9,8 +9,8 @@ The application includes public church information, events, sermons and media, c
 ### Frontend
 
 - React
+- Next.js App Router with server-side rendering
 - TypeScript
-- Vite
 - Feature-oriented application architecture
 
 ### Backend & Infrastructure

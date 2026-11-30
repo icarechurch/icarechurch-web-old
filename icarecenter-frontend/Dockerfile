@@ -13,13 +13,13 @@ RUN npm ci
 COPY . .
 
 # Build args
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_PUBLISHABLE_KEY
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
-ENV VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
+ENV NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-# Build the application (client and server)
-RUN npm run build:ssr
+# Build the Next.js application
+RUN npm run build
 
 # Stage 2: Run the application
 FROM node:22.23.4-alpine3.23 AS runner
@@ -34,9 +34,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # Copy built assets from builder stage
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/server.js ./server.js
-COPY --from=builder /app/seo ./seo
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
 
 # Run as non-root user for security
 USER node
@@ -45,4 +44,4 @@ USER node
 EXPOSE 8081
 
 # Run node directly so signals are forwarded correctly (node is PID 1)
-CMD ["node", "server.js"]
+CMD ["npm", "run", "start"]

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/shared/navigation";
 import { trackPageVisit } from "@/domains/analytics/hooks/useAnalytics";
 
 export function PageTracker() {

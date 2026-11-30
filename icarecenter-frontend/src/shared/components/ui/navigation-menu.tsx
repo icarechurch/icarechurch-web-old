@@ -5,9 +5,15 @@ import * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
+type NavigationMenuProps = React.ComponentPropsWithoutRef<
+  typeof NavigationMenuPrimitive.Root
+> & {
+  viewport?: boolean;
+};
+
 const NavigationMenu = React.forwardRef<
   React.ElementRef<typeof NavigationMenuPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Root>
+  NavigationMenuProps
 >(({ className, children, viewport = false, ...props }, ref) => (
   <NavigationMenuPrimitive.Root
     className={cn(
@@ -16,7 +22,6 @@ const NavigationMenu = React.forwardRef<
     )}
     {...props}
     ref={ref}
-    viewport={viewport || undefined}
   >
     {children}
     {viewport && <NavigationMenuViewport />}

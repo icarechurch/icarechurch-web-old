@@ -36,13 +36,17 @@ import {
   pastorToFormState,
 } from "@/admin/church-info/adminchurchinfo";
 
+type ChurchInfoForm = {
+  [Field in keyof typeof DEFAULT_CHURCH_INFO_FORM]: string;
+};
+
 export function AdminChurchInfoPage() {
   const { data: churchInfo, isLoading } = useChurchInfo();
   const mutation = useChurchInfoMutation();
   const { data: pastors, isLoading: pastorsLoading } = usePastors();
   const { createPastor, updatePastor, deletePastor } = usePastorMutations();
 
-  const [form, setForm] = useState(DEFAULT_CHURCH_INFO_FORM);
+  const [form, setForm] = useState<ChurchInfoForm>(DEFAULT_CHURCH_INFO_FORM);
 
   const [pastorForm, setPastorForm] = useState<PastorInsert>(
     createDefaultPastorForm()

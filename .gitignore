@@ -8,11 +8,13 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.next/
 .worktrees/
 worktree/
 dist
 dist-ssr
 *.local
+*.tsbuildinfo
 icarecenter-test/videos/
 icarecenter-test/downloads/
 
