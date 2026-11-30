@@ -79,7 +79,7 @@ export default function Auth() {
         // Login / Signup Flow
         const validation = authSchema.safeParse({ email, password });
         if (!validation.success) {
-          toast.error(validation.error.errors[0].message);
+          toast.error(validation.error.issues[0].message);
           setLoading(false);
           return;
         }
