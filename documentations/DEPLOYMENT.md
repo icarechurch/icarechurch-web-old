@@ -1,6 +1,6 @@
 # Netlify Deployment Guide
 
-This React + TypeScript + Vite application is configured for deployment on Netlify.
+This React + TypeScript + Next.js application is configured for server-rendered deployment on Netlify.
 
 ## Quick Start
 
@@ -13,8 +13,8 @@ This React + TypeScript + Vite application is configured for deployment on Netli
 You **must** set these environment variables in your Netlify site settings:
 
 ```
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
 ```
 
 ### How to set environment variables:
@@ -28,8 +28,8 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
 2. Select your project
 3. Go to Settings → API
 4. Copy:
-   - **URL** → `VITE_SUPABASE_URL`
-   - **anon public key** → `VITE_SUPABASE_PUBLISHABLE_KEY`
+   - **URL** → `NEXT_PUBLIC_SUPABASE_URL`
+   - **anon public key** → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
 ## Contact and Auth Email Delivery
 
@@ -46,7 +46,7 @@ SMTP username and sender: icarecenter.media@gmail.com
 SMTP password: the Gmail App Password
 ```
 
-Set the contact function secrets in Supabase, not Netlify and not any `VITE_`
+Set the contact function secrets in Supabase, not Netlify and not any `NEXT_PUBLIC_`
 frontend environment variable:
 
 ```text
@@ -68,13 +68,13 @@ repository, browser bundle, Netlify frontend variables, or logs.
 
 ## Build Configuration
 
-The existing Netlify deployment uses Node `>=22.23.4 <23` and `npm run build:ssr` with:
+The existing Netlify deployment uses Node `>=22.23.4 <23` and `npm run build` with:
 
 - **Runtime floor**: Node 22.23.4, the patched Node 22 release for the October 2026 Node.js security advisory
 
-- **Publish directory**: `dist/client`
-- **SSR server bundle**: `dist/server`
-- **Netlify function**: `icarecenter-frontend/netlify/functions/ssr.js`
+- **Publish directory**: `.next`
+- **SSR runtime**: Next.js App Router catch-all route at `src/app/[[...slug]]/page.tsx`
+- **SSR verification**: `npm run test:ssr` and `npm run test:ssr:production`
 
 The runtime floor is pinned consistently in the frontend package engine metadata,
 `.nvmrc`, CI workflow, Netlify configuration, and both Docker stages. npm
@@ -87,7 +87,7 @@ site is connected to GitHub. All routing, function, and build configuration is i
 
 ## Features Included
 
-✅ **Single Page Application (SPA)** routing with React Router  
+✅ **Server-rendered routing** with the Next.js App Router
 ✅ **Security headers** for production  
 ✅ **Optimized caching** for static assets  
 ✅ **TypeScript compilation** during build  
@@ -131,7 +131,7 @@ To test the production build locally:
 
 ```bash
 npm run build
-npm run preview
+npm run start
 ```
 
 ## Troubleshooting
@@ -143,17 +143,17 @@ npm run preview
 
 ### 404 errors after deployment?
 - Verify Netlify uses `icarecenter-frontend` as its base directory and reads `icarecenter-frontend/netlify.toml`
-- Check that the `_redirects` file is in `icarecenter-frontend/public`
+- Confirm the Next.js build completes and the `.next` publish directory is present
 
 ### Environment variables not working?
-- Ensure variables start with `VITE_` prefix
+- Ensure variables start with the `NEXT_PUBLIC_` prefix
 - Check they are set in Netlify site settings, not just your local `.env` file
 
 ## Support
 
 For deployment issues:
 - Check [Netlify documentation](https://docs.netlify.com/)
-- Review [Vite deployment guide](https://vitejs.dev/guide/static-deploy.html#netlify)
+- Review the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying)
 
 For Supabase integration:
 - Check [Supabase documentation](https://supabase.com/docs)

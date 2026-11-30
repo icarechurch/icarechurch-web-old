@@ -20,16 +20,16 @@ This document describes the system architecture, design decisions, and technical
 
 ## Overview
 
-The iCare Church Website is a modern single-page application (SPA) built with React and TypeScript, using Supabase as the backend. The architecture follows a component-based approach with clear separation of concerns between presentation, business logic, and data access layers.
+The iCare Church Website is a server-rendered Next.js application built with React and TypeScript, using Supabase as the backend. The architecture follows a component-based approach with clear separation of concerns between presentation, business logic, and data access layers.
 
 ### Key Architectural Decisions
 
-- **Frontend Framework**: React 18 for component-based UI development
+- **Frontend Framework**: Next.js App Router with React server-side rendering
 - **Type Safety**: TypeScript for compile-time type checking
-- **Build Tool**: Vite for fast development and optimized production builds
+- **Build Tool**: Next.js with Turbopack for development and production builds
 - **Backend**: Supabase (PostgreSQL + Auth + Storage) for a complete backend solution
 - **State Management**: TanStack Query for server state, React Context for auth state
-- **Routing**: React Router v6 for client-side navigation
+- **Routing**: Next.js App Router with server-rendered route entrypoints
 - **UI Components**: Radix UI + shadcn/ui for accessible, customizable components
 
 ## Technology Stack
@@ -39,10 +39,10 @@ The iCare Church Website is a modern single-page application (SPA) built with Re
 #### Core Technologies
 - **React 18.3.1**: Component-based UI library with hooks
 - **TypeScript 5.8.3**: Static type checking
-- **Vite 5.4.19**: Build tool and development server
+- **Next.js 16**: Full-stack React framework and SSR runtime
 
 #### Routing & Navigation
-- **React Router v6.30.1**: Declarative routing with nested routes
+- **Next.js App Router**: File-system routing and client transitions
 - Client-side routing with browser history API
 - Protected routes for admin pages
 
@@ -146,7 +146,7 @@ icarewebsitenew/
 │   │   ├── Moderator.tsx       # Moderator dashboard
 │   │   └── NotFound.tsx        # 404 page
 │   ├── App.tsx                 # Main app component
-│   ├── main.tsx                # Entry point
+│   ├── app/                    # Next.js layouts, pages, metadata, and route map
 │   ├── App.css                 # App-specific styles
 │   └── index.css               # Global styles
 ├── supabase/
@@ -164,7 +164,7 @@ icarewebsitenew/
 ├── icarecenter-frontend/package.json # Dependencies and scripts
 ├── icarecenter-frontend/tailwind.config.ts # Tailwind configuration
 ├── icarecenter-frontend/tsconfig.json # TypeScript configuration
-├── icarecenter-frontend/vite.config.ts # Vite configuration
+├── icarecenter-frontend/next.config.mjs # Next.js configuration and headers
 ```
 
 ### Directory Organization Principles
@@ -182,7 +182,7 @@ icarewebsitenew/
 
 ```mermaid
 graph TD
-    A[main.tsx] --> B[App.tsx]
+    A[Next.js request] --> B[App Router page]
     B --> C[QueryClientProvider]
     C --> D[AuthProvider]
     D --> E[AppInitializer]
@@ -555,7 +555,7 @@ are not created. The module boundary is enforced by architecture tests under
 
 ### Build Optimizations
 
-1. **Code Splitting**: Automatic route-based code splitting via Vite
+1. **Code Splitting**: Automatic route-based code splitting via Next.js
 2. **Tree Shaking**: Unused code eliminated in production builds
 3. **Minification**: JavaScript and CSS minified
 4. **Asset Optimization**: Images and static assets optimized
@@ -600,9 +600,9 @@ are not created. The module boundary is enforced by architecture tests under
 ```mermaid
 graph LR
     A[Source Code] --> B[TypeScript Compilation]
-    B --> C[Vite Build]
+    B --> C[Next.js Build]
     C --> D[Asset Optimization]
-    D --> E[dist/ folder]
+    D --> E[.next/ folder]
     E --> F[Netlify CDN]
 ```
 
@@ -611,15 +611,15 @@ graph LR
 - **Development**: `.env.local` with local Supabase project
 - **Production**: Environment variables set in Netlify dashboard
 - **Required Variables**:
-  - `VITE_SUPABASE_URL`
-  - `VITE_SUPABASE_PUBLISHABLE_KEY`
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
 ### Hosting
 
 - **Platform**: Netlify
 - **CDN**: Global edge network
 - **SSL**: Automatic HTTPS
-- **Redirects**: SPA routing handled via `_redirects` file
+- **SSR**: Dynamic public routes render HTML on the server before hydration
 
 ## Security Considerations
 
