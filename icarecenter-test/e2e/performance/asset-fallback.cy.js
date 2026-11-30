@@ -1,8 +1,7 @@
 describe("Static asset fallback", () => {
   it("does not route missing JavaScript assets through SSR HTML", () => {
     cy.readFile("../icarecenter-frontend/package.json").then((packageSource) => {
-      expect(packageSource).to.include('"build": "next build"');
-      expect(packageSource).not.to.include('"build": "vite build"');
+      expect(packageSource.scripts.build).to.equal("next build");
     });
 
     cy.readFile("../icarecenter-frontend/netlify.toml").then((netlifyConfig) => {

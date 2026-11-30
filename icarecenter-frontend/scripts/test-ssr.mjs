@@ -38,18 +38,24 @@ function startNextServer(port) {
 }
 
 function stopNextServer(server) {
-  if (server.killed || server.exitCode !== null) {
+  if (!server.pid) {
     return;
   }
 
   if (process.platform === "win32") {
-    execFileSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], {
-      stdio: "ignore",
-    });
+    try {
+      execFileSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], {
+        stdio: "ignore",
+      });
+    } catch {
+      // The wrapper may already be gone after its child process exits.
+    }
     return;
   }
 
-  server.kill();
+  if (!server.killed) {
+    server.kill();
+  }
 }
 
 test("Next serves the page through SSR", async () => {
