@@ -1,20 +1,14 @@
 import { Eye, EyeOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Layout } from "@/shared/components/layout/Layout";
-import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { Input } from "@/shared/components/ui/input";
 import { useAuth } from "@/domains/auth/hooks/useAuth";
 import { supabase } from "@/infrastructure/supabase/client";
+import { Layout } from "@/shared/components/layout/Layout";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
 
 const authSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -39,7 +33,6 @@ export default function Auth() {
   } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect when user is logged in and admin status is determined
   useEffect(() => {
     if (user && !authLoading) {
       if (isAdmin) {
@@ -52,13 +45,12 @@ export default function Auth() {
     }
   }, [user, isAdmin, isModerator, authLoading, navigate]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
       if (authMode === "forgot_password") {
-        // Forgot Password Flow
         if (!email) {
           toast.error("Please enter your email");
           setLoading(false);
@@ -76,7 +68,6 @@ export default function Auth() {
           setAuthMode("login");
         }
       } else {
-        // Login / Signup Flow
         const validation = authSchema.safeParse({ email, password });
         if (!validation.success) {
           toast.error(validation.error.errors[0].message);
@@ -141,113 +132,130 @@ export default function Auth() {
 
   return (
     <Layout>
-      <section className="section-padding flex min-h-[60vh] items-center">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-md">
-            <Card className="border-none shadow-lg">
-              <CardHeader className="text-center">
-                <CardTitle className="font-display text-2xl">
-                  {getTitle()}
-                </CardTitle>
-                <CardDescription>{getDescription()}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form className="space-y-4" onSubmit={handleSubmit}>
-                  <div>
-                    <label className="mb-1 block font-medium text-sm">
-                      Email
-                    </label>
-                    <Input
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="your@email.com"
-                      required
-                      type="email"
-                      value={email}
-                    />
+      <section className="flex min-h-[calc(100vh-4rem)] items-center bg-church-cream py-16 md:py-24">
+        <div className="mx-auto w-full max-w-md px-4">
+          <div className="rounded-lg border border-border/80 bg-white p-7 shadow-sm sm:p-9">
+            <div className="mb-7 border-border/70 border-b pb-5">
+              <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                Account
+              </p>
+              <h1 className="font-bold font-display text-3xl text-church-navy">
+                {getTitle()}
+              </h1>
+              <p className="mt-1.5 text-muted-foreground text-sm">
+                {getDescription()}
+              </p>
+            </div>
+
+            <form className="space-y-5" onSubmit={handleSubmit}>
+              <div className="space-y-1.5">
+                <Label
+                  className="font-medium text-church-navy text-sm"
+                  htmlFor="auth-email"
+                >
+                  Email
+                </Label>
+                <Input
+                  id="auth-email"
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  required
+                  type="email"
+                  value={email}
+                />
+              </div>
+
+              {authMode !== "forgot_password" && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label
+                      className="font-medium text-church-navy text-sm"
+                      htmlFor="auth-password"
+                    >
+                      Password
+                    </Label>
+                    {authMode === "login" && (
+                      <button
+                        className="font-medium text-church-orange text-xs hover:underline"
+                        onClick={() => setAuthMode("forgot_password")}
+                        type="button"
+                      >
+                        Forgot Password?
+                      </button>
+                    )}
                   </div>
-
-                  {authMode !== "forgot_password" && (
-                    <div>
-                      <div className="mb-1 flex items-center justify-between">
-                        <label className="block font-medium text-sm">
-                          Password
-                        </label>
-                        {authMode === "login" && (
-                          <button
-                            className="text-primary text-xs hover:underline"
-                            onClick={() => setAuthMode("forgot_password")}
-                            type="button"
-                          >
-                            Forgot Password?
-                          </button>
-                        )}
-                      </div>
-                      <div className="relative">
-                        <Input
-                          className="pr-10"
-                          onChange={(e) => setPassword(e.target.value)}
-                          placeholder="••••••••"
-                          required
-                          type={showPassword ? "text" : "password"}
-                          value={password}
-                        />
-                        <button
-                          className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                          onClick={() => setShowPassword(!showPassword)}
-                          type="button"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-4 w-4" />
-                          ) : (
-                            <Eye className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <Button className="w-full" disabled={loading} type="submit">
-                    {loading
-                      ? "Please wait..."
-                      : authMode === "login"
-                        ? "Sign In"
-                        : authMode === "signup"
-                          ? "Sign Up"
-                          : "Send Link"}
-                  </Button>
-                </form>
-
-                <div className="mt-6 space-y-2 text-center">
-                  {authMode === "login" && (
+                  <div className="relative">
+                    <Input
+                      className="pr-10"
+                      id="auth-password"
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      required
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                    />
                     <button
-                      className="text-primary text-sm hover:underline"
-                      onClick={() => setAuthMode("signup")}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                      onClick={() => setShowPassword(!showPassword)}
                       type="button"
                     >
-                      Don't have an account? Sign up
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
                     </button>
-                  )}
-                  {authMode === "signup" && (
-                    <button
-                      className="text-primary text-sm hover:underline"
-                      onClick={() => setAuthMode("login")}
-                      type="button"
-                    >
-                      Already have an account? Sign in
-                    </button>
-                  )}
-                  {authMode === "forgot_password" && (
-                    <button
-                      className="text-primary text-sm hover:underline"
-                      onClick={() => setAuthMode("login")}
-                      type="button"
-                    >
-                      Back to Sign In
-                    </button>
-                  )}
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
+              )}
+
+              <Button
+                className="h-11 w-full rounded-md bg-church-navy font-medium text-white shadow-none hover:bg-church-navy/90"
+                disabled={loading}
+                type="submit"
+              >
+                {loading
+                  ? "Please wait..."
+                  : authMode === "login"
+                    ? "Sign In"
+                    : authMode === "signup"
+                      ? "Sign Up"
+                      : "Send Link"}
+              </Button>
+            </form>
+
+            <div className="mt-6 border-border/70 border-t pt-5 text-center">
+              {authMode === "login" && (
+                <button
+                  className="font-medium text-church-navy text-sm underline-offset-4 hover:text-church-orange hover:underline"
+                  onClick={() => setAuthMode("signup")}
+                  type="button"
+                >
+                  Don&apos;t have an account? Sign up
+                </button>
+              )}
+              {authMode === "signup" && (
+                <button
+                  className="font-medium text-church-navy text-sm underline-offset-4 hover:text-church-orange hover:underline"
+                  onClick={() => setAuthMode("login")}
+                  type="button"
+                >
+                  Already have an account? Sign in
+                </button>
+              )}
+              {authMode === "forgot_password" && (
+                <button
+                  className="font-medium text-church-navy text-sm underline-offset-4 hover:text-church-orange hover:underline"
+                  onClick={() => setAuthMode("login")}
+                  type="button"
+                >
+                  Back to Sign In
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
