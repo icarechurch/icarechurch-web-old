@@ -81,9 +81,9 @@ The runtime floor is pinned consistently in the frontend package engine metadata
 engine enforcement prevents dependency installation under an affected or
 unsupported Node release.
 
-The repository-level `netlify.toml` points Netlify at `icarecenter-frontend/` when the
-site is connected to GitHub. All routing, function, and build configuration is in
-`icarecenter-frontend/netlify.toml`.
+The repository-level `netlify.toml` configures Netlify to build `icarecenter-frontend/`,
+publish `.next`, apply baseline security headers, and bundle Next.js SSR through
+`@netlify/plugin-nextjs`.
 
 ## Features Included
 
@@ -95,8 +95,11 @@ site is connected to GitHub. All routing, function, and build configuration is i
 
 ## Automatic Deployments
 
-GitHub Actions validates every pull request and `master` push. Netlify remains
-responsible for the existing production deployment.
+GitHub Actions orchestrates separate CI pipelines (`CI - Quality & Ultracite`,
+`CI - Edge & Architecture`, and `CI - SSR, E2E & Build`) on every pull request
+and push to `development` or `master`. On `master`, the `CD - Netlify Production`
+pipeline deploys to Netlify only when the `CI` workflow completes successfully.
+See [CI-CD.md](./CI-CD.md) for required secrets and Netlify build-gating setup.
 
 ## Local Development
 

@@ -15,59 +15,35 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  NODE_VERSION: "22.23.4"
-  NEXT_PUBLIC_SUPABASE_URL: https://ci.invalid
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
-
 jobs:
-  validate:
-    name: Validate
+  quality:
+    name: Quality & Ultracite
+    uses: ./.github/workflows/ci-quality.yml
+
+  edge-architecture:
+    name: Edge & Architecture
+    uses: ./.github/workflows/ci-edge-architecture.yml
+
+  ssr-e2e-build:
+    name: SSR, E2E & Build
+    uses: ./.github/workflows/ci-e2e-build.yml
+
+  ci-gate:
+    name: CI Gate
+    needs:
+      - quality
+      - edge-architecture
+      - ssr-e2e-build
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: icarecenter-frontend/package-lock.json
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: lts
-          cache: true
-      - run: npm ci
-        working-directory: icarecenter-frontend
-      - run: npm run typecheck
-        working-directory: icarecenter-frontend
-      - run: npm exec -- ultracite doctor
-        working-directory: icarecenter-frontend
-      - run: npm exec -- ultracite check
-        working-directory: icarecenter-frontend
-      - run: npm audit --audit-level=low --omit=optional
-        working-directory: icarecenter-frontend
-      - run: npm run test:ssr
-        working-directory: icarecenter-frontend
-      - run: npm run test:edge
-        working-directory: icarecenter-frontend
-      - run: npm run test:architecture -- --config trashAssetsBeforeRuns=false
-        working-directory: icarecenter-frontend
-      - name: Start Next.js for browser tests
-        run: npm run dev -- --hostname 127.0.0.1 > /tmp/icare-next.log 2>&1 &
-        working-directory: icarecenter-frontend
-      - name: Wait for Next.js
-        run: curl --fail --silent --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:3000 >/dev/null
-      - run: npx cypress run --config-file ../icarecenter-test/cypress.config.cjs --spec ../icarecenter-test/e2e/sermons/youtube-livestream.cy.ts
-        working-directory: icarecenter-frontend
-      - run: npm run build
-        working-directory: icarecenter-frontend
-      - run: npm run test:ssr:production
-        working-directory: icarecenter-frontend
-      - name: Print Next.js diagnostics on failure
-        if: failure()
+      - name: Verify all CI pipelines succeeded
         run: |
-          if [ -f /tmp/icare-next.log ]; then
-            cat /tmp/icare-next.log
-          else
-            echo "No Next.js log was created."
+          echo "quality=${{ needs.quality.result }}"
+          echo "edge-architecture=${{ needs.edge-architecture.result }}"
+          echo "ssr-e2e-build=${{ needs.ssr-e2e-build.result }}"
+          if [ "${{ needs.quality.result }}" != "success" ] || [ "${{ needs.edge-architecture.result }}" != "success" ] || [ "${{ needs.ssr-e2e-build.result }}" != "success" ]; then
+            echo "One or more CI pipelines failed. Deployment is blocked."
+            exit 1
           fi

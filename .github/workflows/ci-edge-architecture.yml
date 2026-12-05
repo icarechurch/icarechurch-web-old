@@ -1,0 +1,37 @@
+name: CI - Edge & Architecture
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22.23.4"
+
+jobs:
+  edge-and-architecture:
+    name: Edge Functions & Architecture Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: icarecenter-frontend/package-lock.json
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: lts
+          cache: true
+      - run: npm ci
+        working-directory: icarecenter-frontend
+      - run: npm run test:edge
+        working-directory: icarecenter-frontend
+      - run: npm run test:architecture -- --config trashAssetsBeforeRuns=false
+        working-directory: icarecenter-frontend
+      - name: Run frontend boundary architecture tests
+        run: npx cross-env CYPRESS_SKIP_BASE_URL=true cypress run --config-file ../icarecenter-test/cypress.config.cjs --spec ../icarecenter-test/e2e/architecture/frontend-boundaries.cy.js --config trashAssetsBeforeRuns=false
+        working-directory: icarecenter-frontend
