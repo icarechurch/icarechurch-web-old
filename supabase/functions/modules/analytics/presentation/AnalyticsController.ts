@@ -5,6 +5,7 @@ import { ListDailyVisits } from "../application/ListDailyVisits.ts";
 import { ListPagePopularity } from "../application/ListPagePopularity.ts";
 import { ListRecentVisits } from "../application/ListRecentVisits.ts";
 import { TrackAnalyticsVisit } from "../application/TrackAnalyticsVisit.ts";
+import type { VisitRequestContext } from "../domain/localhost.ts";
 import type {
   AnalyticsOverview,
   AnalyticsOverviewInput,
@@ -21,8 +22,11 @@ export class AnalyticsController {
     private readonly overviewUseCase: GetAnalyticsOverview,
   ) {}
 
-  trackVisit(payload: unknown): Promise<null> {
-    return this.trackVisitUseCase.execute(payload);
+  trackVisit(
+    payload: unknown,
+    context: VisitRequestContext = {},
+  ): Promise<null> {
+    return this.trackVisitUseCase.execute(payload, context);
   }
 
   summary(input: { daysBack: unknown }): Promise<unknown> {

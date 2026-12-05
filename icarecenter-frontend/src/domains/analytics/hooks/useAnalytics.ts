@@ -4,6 +4,7 @@ import {
   type AnalyticsOverview,
   type AnalyticsVisitPayload,
 } from "@/domains/analytics/api/analytics.api";
+import { shouldTrackHostname } from "@/domains/analytics/model/localhost";
 import { useQuery } from "@/shared/hooks/simple-query-hooks";
 
 const DEFAULT_OVERVIEW: AnalyticsOverview = {
@@ -44,8 +45,15 @@ const getSessionId = (): string => {
   return sessionId;
 };
 
-export const trackPageVisit = async (pagePath: string): Promise<void> => {
+export const trackPageVisit = async (
+  pagePath: string,
+  hostname = typeof window === "undefined" ? "" : window.location.hostname,
+): Promise<void> => {
   try {
+    if (!shouldTrackHostname(hostname)) {
+      return;
+    }
+
     const payload: AnalyticsVisitPayload = {
       page_path: pagePath,
       visitor_id: getVisitorId(),

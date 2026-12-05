@@ -1,13 +1,16 @@
 describe("Public page tracking", () => {
-  it("records a visit without requiring a consent key", () => {
+  it("does not record a visit when running on localhost", () => {
+    let trackedVisits = 0;
+
     cy.intercept("POST", "**/functions/v1/analytics-data", (request) => {
       if (request.body?.operation === "track-visit") {
+        trackedVisits += 1;
         request.reply({ body: { data: null } });
         return;
       }
 
       request.continue();
-    }).as("trackVisit");
+    }).as("analyticsRequest");
 
     cy.visit("/about", {
       onBeforeLoad(window) {
@@ -15,14 +18,9 @@ describe("Public page tracking", () => {
       },
     });
 
-    cy.wait("@trackVisit")
-      .its("request.body")
-      .should((body) => {
-        expect(body.resource).to.equal("analytics");
-        expect(body.operation).to.equal("track-visit");
-        expect(body.input.page_path).to.equal("/about");
-        expect(body.input.visitor_id).to.be.a("string");
-        expect(body.input.session_id).to.be.a("string");
-      });
+    cy.location("pathname").should("equal", "/about");
+    cy.wait(500).then(() => {
+      expect(trackedVisits).to.equal(0);
+    });
   });
 });

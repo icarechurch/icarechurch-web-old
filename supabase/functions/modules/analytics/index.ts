@@ -6,13 +6,17 @@ import { ListDailyVisits } from "./application/ListDailyVisits.ts";
 import { ListPagePopularity } from "./application/ListPagePopularity.ts";
 import { ListRecentVisits } from "./application/ListRecentVisits.ts";
 import { TrackAnalyticsVisit } from "./application/TrackAnalyticsVisit.ts";
+import type { VisitRequestContext } from "./domain/localhost.ts";
 import { AnalyticsController } from "./presentation/AnalyticsController.ts";
 import { SupabaseAnalyticsRepository } from "./infrastructure/SupabaseAnalyticsRepository.ts";
 
 export type AnalyticsHandler = (input?: unknown) => Promise<unknown>;
 export type AnalyticsRoutes = Record<string, AnalyticsHandler>;
 
-export function createAnalyticsModule(client: SupabaseClient): AnalyticsRoutes {
+export function createAnalyticsModule(
+  client: SupabaseClient,
+  visitContext: VisitRequestContext = {},
+): AnalyticsRoutes {
   const repository = new SupabaseAnalyticsRepository(client);
   const controller = new AnalyticsController(
     new TrackAnalyticsVisit(repository),
@@ -25,7 +29,7 @@ export function createAnalyticsModule(client: SupabaseClient): AnalyticsRoutes {
   );
 
   return {
-    "track-visit": (input) => controller.trackVisit(input),
+    "track-visit": (input) => controller.trackVisit(input, visitContext),
     summary: (input) => controller.summary(input as { daysBack: unknown }),
     "daily-visits": (input) =>
       controller.dailyVisits(input as { daysBack: unknown }),
