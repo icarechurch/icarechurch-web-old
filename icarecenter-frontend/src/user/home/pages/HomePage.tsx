@@ -1,14 +1,22 @@
+import { ArrowDown } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { CareGrid } from "@/user/ministries/components/CareGrid";
-import { EventPopup } from "@/user/home/components/EventPopup";
+import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
 import { createChurchStructuredData } from "@/shared/seo/organization-structured-data";
-import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
+import { EventPopup } from "@/user/home/components/EventPopup";
+import { CareGrid } from "@/user/ministries/components/CareGrid";
 
 const Index = () => {
   const { data: churchInfo } = useChurchInfo();
+
+  const handleScrollToAbout = () => {
+    const aboutSection = document.getElementById("about");
+    if (aboutSection) {
+      aboutSection.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   return (
     <Layout hideNavbarUntilSection="about">
@@ -19,106 +27,149 @@ const Index = () => {
       </Helmet>
       <EventPopup />
 
+      {/* Hero */}
       <section
-        className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-church-navy via-church-navy/95 to-church-gold/20"
+        className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-church-navy via-church-navy/95 to-church-gold/20"
         id="hero"
       >
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1920')] bg-center bg-cover opacity-40" />
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="container relative z-10 mx-auto px-4 text-center">
-          <p className="mb-4 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 font-medium text-sm text-white/90">
-            You're welcome here
-          </p>
-          <h1 className="mb-6 animate-fade-in font-bold font-display text-5xl leading-tight text-white md:text-7xl">
-            Welcome to
-            <br />
-            <span className="text-church-gold">
-              I Care Center - The Refuge Church
-            </span>
-          </h1>
-          <p className="mx-auto mb-8 max-w-2xl text-white/80 text-xl md:text-2xl">
-            A Christ-centered church family in Olongapo City where people
-            worship, grow, and serve together.
-          </p>
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Button
-              asChild
-              className="bg-church-orange font-semibold text-white transition-colors duration-300 hover:bg-church-orange/90"
-              size="lg"
-            >
-              <Link to="/services">Join Us This Sunday</Link>
-            </Button>
-            <Button
-              asChild
-              className="border border-white/40 bg-transparent font-semibold text-white transition-colors duration-300 hover:bg-white hover:text-church-navy"
-              size="lg"
-            >
-              <Link to="/sermons">Watch Online</Link>
-            </Button>
+        <div className="absolute inset-0 bg-gradient-to-t from-church-navy/90 via-black/45 to-black/35" />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 pt-20 pb-8 sm:px-6 lg:px-8">
+          <div className="my-auto max-w-4xl py-12">
+            <h1 className="mb-6 font-bold font-display text-4xl text-white leading-[1.08] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+              Welcome to
+              <br />
+              <span className="text-church-gold">
+                I Care Center - The Refuge Church
+              </span>
+            </h1>
+
+            <p className="mb-9 max-w-xl text-lg text-white/85 leading-relaxed md:text-xl">
+              A Christ-centered church family in{" "}
+              {churchInfo?.city || "Olongapo City"} where people worship, grow,
+              and serve together.
+            </p>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button
+                asChild
+                className="h-11 rounded-md bg-church-orange px-6 font-medium text-white shadow-none transition-colors hover:bg-church-orange-dark"
+                size="lg"
+              >
+                <Link to="/services">Join Us This Sunday</Link>
+              </Button>
+              <Button
+                asChild
+                className="h-11 rounded-md border border-white/40 bg-white/5 px-6 font-medium text-white shadow-none transition-colors hover:bg-white hover:text-church-navy"
+                size="lg"
+                variant="outline"
+              >
+                <Link to="/sermons">Watch Online</Link>
+              </Button>
+            </div>
           </div>
-          <div className="mt-6">
-            <Link
-              className="font-medium text-white/90 underline-offset-4 transition-colors hover:text-white hover:underline"
-              to="/about"
+
+          <div className="flex flex-col justify-between gap-4 border-white/15 border-t pt-5 text-sm text-white/80 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link className="transition-colors hover:text-white" to="/about">
+                About Our Church
+              </Link>
+              <Link
+                className="transition-colors hover:text-white"
+                to="/services"
+              >
+                Service Times
+              </Link>
+              <Link
+                className="transition-colors hover:text-white"
+                to="/contact"
+              >
+                Plan Your Visit
+              </Link>
+            </div>
+
+            <button
+              className="inline-flex items-center gap-2 self-start text-white/80 transition-colors hover:text-white sm:self-auto"
+              onClick={handleScrollToAbout}
+              type="button"
             >
-              Learn more about our church
-            </Link>
+              <span>Explore our story</span>
+              <ArrowDown className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="bg-church-cream py-20" id="about">
-        <div className="container mx-auto px-4">
-          <div className="grid items-center gap-12 md:grid-cols-2">
-            <div>
-              <h2 className="mb-6 font-bold font-display text-4xl text-foreground md:text-[2.4rem]">
+      {/* About */}
+      <section className="bg-church-cream py-20 md:py-28" id="about">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
                 About Our Church
+              </p>
+              <h2 className="mb-6 font-bold font-display text-3xl text-church-navy leading-tight tracking-tight md:text-4xl lg:text-[2.65rem]">
+                A place of acceptance, peace, and joy.
               </h2>
-              <p className="mb-6 text-lg text-muted-foreground leading-relaxed">
-                I Care Center welcomes everyone seeking God's love. We are a
-                place of acceptance, peace, and joy in Olongapo City where
+              <p className="mb-8 max-w-prose text-base text-muted-foreground leading-relaxed md:text-lg">
+                I Care Center welcomes everyone seeking God&apos;s love. We are
+                a place of acceptance, peace, and joy in Olongapo City where
                 people of different ages and backgrounds worship and serve
                 together. Join us as we grow in faith and follow Jesus as one
                 family.
               </p>
               <Button
                 asChild
-                className="bg-church-navy hover:bg-church-navy/90"
+                className="h-11 rounded-md bg-church-navy px-6 font-medium text-white shadow-none transition-colors hover:bg-church-navy/90"
               >
-              <Link to="/about">Explore Our History</Link>
+                <Link to="/about">Explore Our History</Link>
               </Button>
             </div>
-            <div className="relative">
-              <img
-                alt="Church community worshiping together"
-                className="rounded-lg shadow-2xl"
-                loading="lazy"
-                src="/during worship 2.jpeg"
-              />
-              <div className="absolute -bottom-6 -left-6 rounded-lg bg-church-gold p-6 text-church-navy shadow-xl">
-                <p className="font-bold text-3xl">
-                  {churchInfo?.pastor_name || "Pastor"}
-                </p>
-                <p className="text-sm">Senior Pastor</p>
+
+            <div className="lg:col-span-7">
+              <div className="overflow-hidden rounded-lg border border-border/70 bg-white shadow-sm">
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    alt="Church community worshiping together"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    src="/during worship 2.jpeg"
+                  />
+                </div>
+                <div className="flex flex-col justify-between gap-2 border-border/60 border-t px-6 py-4 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="font-display font-semibold text-church-navy text-lg">
+                      {churchInfo?.pastor_name || "Pastor"}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      Senior Pastor
+                    </p>
+                  </div>
+                  <p className="text-muted-foreground text-sm">
+                    {churchInfo?.city || "Olongapo City"} · Over 40 Years of
+                    Ministry
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section
-        className="bg-gradient-to-b from-church-cream to-white py-24"
-        id="care"
-      >
-        <div className="container mx-auto px-4">
-          <div className="mx-auto mb-16 max-w-3xl text-center">
-            <span className="mb-4 inline-block rounded-full bg-church-gold/10 px-4 py-2 font-semibold text-church-gold text-sm">
-              Your Journey With Us
-            </span>
-            <h2 className="mb-4 font-bold font-display text-4xl text-church-navy md:text-5xl">
-              Our C.A.R.E. Pathway
-            </h2>
-            <p className="text-lg text-muted-foreground">
+      {/* C.A.R.E. Pathway */}
+      <section className="bg-white py-20 md:py-28" id="care">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 flex flex-col justify-between gap-6 border-border/80 border-b pb-8 md:flex-row md:items-end">
+            <div>
+              <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                Your Journey With Us
+              </p>
+              <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl lg:text-5xl">
+                Our C.A.R.E. Pathway
+              </h2>
+            </div>
+            <p className="max-w-md text-base text-muted-foreground leading-relaxed">
               A simple path to help you grow spiritually and find your place in
               our church family.
             </p>
@@ -126,18 +177,20 @@ const Index = () => {
 
           <CareGrid />
 
-          <div className="mx-auto mt-16 max-w-2xl rounded-2xl bg-white p-8 text-center shadow-2xl md:p-12">
-            <p className="mb-4 font-display text-church-navy text-xl italic md:text-2xl">
-              "Come to me, all you who are weary and burdened, and I will give
-              you rest."
-            </p>
-            <p className="font-semibold text-church-gold">- Matthew 11:28</p>
-          </div>
+          <div className="mt-12 flex flex-col justify-between gap-6 rounded-lg bg-church-navy p-8 text-white md:flex-row md:items-center md:p-12">
+            <div className="max-w-2xl">
+              <p className="font-display text-white/95 text-xl italic leading-relaxed md:text-2xl">
+                &ldquo;Come to me, all you who are weary and burdened, and I
+                will give you rest.&rdquo;
+              </p>
+              <p className="mt-3 font-medium text-church-gold text-sm">
+                Matthew 11:28
+              </p>
+            </div>
 
-          <div className="mt-12 text-center">
             <Button
               asChild
-              className="bg-church-gold font-semibold text-church-navy shadow-lg hover:bg-church-gold/90"
+              className="h-11 shrink-0 rounded-md bg-church-orange px-6 font-medium text-white shadow-none transition-colors hover:bg-church-orange-dark"
               size="lg"
             >
               <Link to="/contact">Start Your Journey Today</Link>

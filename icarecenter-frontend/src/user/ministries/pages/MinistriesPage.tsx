@@ -1,9 +1,16 @@
 import { Users } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useMinistries } from "@/domains/ministries/hooks/useMinistries";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import { useMinistries } from "@/domains/ministries/hooks/useMinistries";
+import { Skeleton } from "@/shared/components/ui/skeleton";
+import { MinistryCard } from "@/user/ministries/components/MinistryCard";
+
+const LOADING_CARD_KEYS = [
+  "ministry-skeleton-1",
+  "ministry-skeleton-2",
+  "ministry-skeleton-3",
+];
 
 export default function Ministries() {
   const { data: ministries, isLoading } = useMinistries();
@@ -15,175 +22,177 @@ export default function Ministries() {
   return (
     <Layout>
       {/* Hero */}
-      <section className="hero-gradient py-20" id="hero">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="mb-4 font-bold font-display text-4xl md:text-[3.15rem]">
-            Our <span className="text-gradient">Ministries</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            Discover the many ways you can connect, serve, and grow in your
-            faith journey with us.
-          </p>
+      <section
+        className="border-border/70 border-b bg-church-cream py-16 md:py-24"
+        id="hero"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+              Connect
+            </p>
+            <h1 className="mb-5 font-bold font-display text-4xl text-church-navy leading-tight tracking-tight md:text-5xl lg:text-6xl">
+              Our <span className="text-church-orange">Ministries</span>
+            </h1>
+            <p className="max-w-2xl text-base text-muted-foreground leading-relaxed md:text-lg">
+              Discover the many ways you can connect, serve, and grow in your
+              faith journey with us.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-border/70 border-t pt-5 text-sm">
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#church-ministries"
+              >
+                Church Ministries
+              </a>
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#outreaches"
+              >
+                Outreaches
+              </a>
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#get-involved"
+              >
+                Get Involved
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Ministries List */}
-      <section className="section-padding" id="ministries-list">
-        <div className="container mx-auto px-4">
-          {isLoading ? (
-            <div className="text-center text-muted-foreground">
-              Loading ministries...
-            </div>
-          ) : ministries && ministries.length > 0 ? (
-            <div className="space-y-16">
-              {/* Church Ministries Section */}
-              <div className="space-y-6" id="church-ministries">
-                <h2 className="text-center font-bold font-display text-3xl md:text-left">
-                  Church Ministries
-                </h2>
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                  {churchMinistries.map((ministry) => (
-                    <Card
-                      className="flex h-full flex-col overflow-hidden border-none shadow-lg transition-shadow hover:shadow-xl"
-                      id={ministry.id}
-                      key={ministry.id}
-                    >
-                      {ministry.image_url ? (
-                        <img
-                          alt={ministry.name}
-                          className="h-48 w-full object-cover"
-                          src={ministry.image_url}
-                        />
-                      ) : (
-                        <div className="flex h-48 w-full items-center justify-center bg-secondary">
-                          <Users className="h-16 w-16 text-muted-foreground" />
-                        </div>
-                      )}
-                      <CardContent className="flex-1 space-y-4 p-6">
-                        <h3 className="font-bold font-sans text-xl">
-                          {ministry.name}
-                        </h3>
-                        {ministry.description && (
-                          <p className="text-muted-foreground">
-                            {ministry.description}
-                          </p>
-                        )}
-                        {ministry.leader && (
-                          <p className="text-sm">
-                            <strong>Leader:</strong> {ministry.leader}
-                          </p>
-                        )}
-                        {ministry.meeting_time && (
-                          <div className="text-sm">
-                            <strong>Schedule:</strong>
-                            <div className="mt-1 space-y-0.5">
-                              {ministry.meeting_time
-                                .split(/[\n,;]+/)
-                                .map((line) => line.trim())
-                                .filter((line) => line.length > 0)
-                                .map((line, index) => (
-                                  <p key={`${line}-${index}`}>{line}</p>
-                                ))}
-                            </div>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-                  {churchMinistries.length === 0 && (
-                    <div className="col-span-full text-center text-muted-foreground">
-                      No ministries found.
+      <div id="ministries-list">
+        {isLoading ? (
+          <section className="bg-white py-20 md:py-24">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {LOADING_CARD_KEYS.map((key) => (
+                  <div
+                    className="overflow-hidden rounded-lg border border-border/80 bg-white"
+                    key={key}
+                  >
+                    <Skeleton className="aspect-[16/10] w-full rounded-none" />
+                    <div className="space-y-3 p-6">
+                      <Skeleton className="h-6 w-2/3" />
+                      <Skeleton className="h-4 w-full" />
+                      <Skeleton className="h-4 w-4/5" />
                     </div>
-                  )}
-                </div>
+                  </div>
+                ))}
               </div>
+            </div>
+          </section>
+        ) : ministries && ministries.length > 0 ? (
+          <>
+            {/* Church Ministries Section */}
+            <section className="bg-white py-20 md:py-24" id="church-ministries">
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mb-10 flex flex-col justify-between gap-4 border-border/80 border-b pb-8 md:flex-row md:items-end">
+                  <div>
+                    <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                      Inside the Church
+                    </p>
+                    <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                      Church Ministries
+                    </h2>
+                  </div>
+                  <p className="max-w-md text-muted-foreground text-sm leading-relaxed md:text-base">
+                    Find a fellowship group or ministry team where you can grow
+                    and serve alongside others.
+                  </p>
+                </div>
 
-              {/* Outreaches Section */}
-              <div className="space-y-6" id="outreaches">
-                <h2 className="text-center font-bold font-display text-3xl md:text-left">
-                  Outreaches
-                </h2>
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                  {outreaches.map((ministry) => (
-                    <Card
-                      className="flex h-full flex-col overflow-hidden border-none shadow-lg transition-shadow hover:shadow-xl"
-                      id={ministry.id}
-                      key={ministry.id}
-                    >
-                      {ministry.image_url ? (
-                        <img
-                          alt={ministry.name}
-                          className="h-48 w-full object-cover"
-                          src={ministry.image_url}
-                        />
-                      ) : (
-                        <div className="flex h-48 w-full items-center justify-center bg-secondary">
-                          <Users className="h-16 w-16 text-muted-foreground" />
-                        </div>
-                      )}
-                      <CardContent className="flex-1 space-y-4 p-6">
-                        <h3 className="font-bold font-sans text-xl">
-                          {ministry.name}
-                        </h3>
-                        {ministry.description && (
-                          <p className="text-muted-foreground">
-                            {ministry.description}
-                          </p>
-                        )}
-                        {ministry.leader && (
-                          <p className="text-sm">
-                            <strong>Leader:</strong> {ministry.leader}
-                          </p>
-                        )}
-                        {ministry.meeting_time && (
-                          <div className="text-sm">
-                            <strong>Schedule:</strong>
-                            <div className="mt-1 space-y-0.5">
-                              {ministry.meeting_time
-                                .split(/[\n,;]+/)
-                                .map((line) => line.trim())
-                                .filter((line) => line.length > 0)
-                                .map((line, index) => (
-                                  <p key={`${line}-${index}`}>{line}</p>
-                                ))}
-                            </div>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-                  {outreaches.length === 0 && (
-                    <div className="col-span-full text-center text-muted-foreground">
-                      No outreaches found.
-                    </div>
-                  )}
-                </div>
+                {churchMinistries.length > 0 ? (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {churchMinistries.map((ministry) => (
+                      <MinistryCard key={ministry.id} ministry={ministry} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-border/80 bg-church-cream/40 p-10 text-center text-muted-foreground">
+                    No ministries found.
+                  </div>
+                )}
               </div>
+            </section>
+
+            {/* Outreaches Section */}
+            <section
+              className="border-border/60 border-y bg-church-cream py-20 md:py-24"
+              id="outreaches"
+            >
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mb-10 flex flex-col justify-between gap-4 border-border/80 border-b pb-8 md:flex-row md:items-end">
+                  <div>
+                    <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                      Serving Beyond
+                    </p>
+                    <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                      Outreaches
+                    </h2>
+                  </div>
+                  <p className="max-w-md text-muted-foreground text-sm leading-relaxed md:text-base">
+                    Extending Christ&apos;s love through local compassion and
+                    community outreach.
+                  </p>
+                </div>
+
+                {outreaches.length > 0 ? (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {outreaches.map((ministry) => (
+                      <MinistryCard key={ministry.id} ministry={ministry} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-border/80 bg-white p-10 text-center text-muted-foreground">
+                    No outreaches found.
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        ) : (
+          <section className="bg-white py-20 md:py-24">
+            <div className="mx-auto max-w-md px-4 text-center">
+              <div className="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-lg border border-border/70 bg-church-cream">
+                <Users className="h-7 w-7 text-church-navy/60" />
+              </div>
+              <h2 className="font-display font-semibold text-2xl text-church-navy">
+                Ministries Coming Soon
+              </h2>
+              <p className="mt-2 text-muted-foreground text-sm">
+                No ministries listed yet. Check back soon!
+              </p>
             </div>
-          ) : (
-            <div className="py-12 text-center text-muted-foreground">
-              <Users className="mx-auto mb-4 h-16 w-16 opacity-50" />
-              <p>No ministries listed yet. Check back soon!</p>
-            </div>
-          )}
-        </div>
-      </section>
+          </section>
+        )}
+      </div>
 
       {/* Get Involved CTA */}
-      <section className="section-padding bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-4 font-bold font-display text-3xl">Get Involved</h2>
-          <p className="mx-auto mb-8 max-w-2xl opacity-90">
-            Interested in joining a ministry or starting a new one? We'd love to
-            hear from you and help you find your place to serve.
-          </p>
-          <Button
-            asChild
-            className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-            size="lg"
-          >
-            <Link to="/contact#hero">Contact Us</Link>
-          </Button>
+      <section className="bg-white py-16 md:py-20" id="get-involved">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 rounded-lg bg-church-navy p-8 text-white md:flex-row md:items-center md:p-12">
+            <div className="max-w-xl">
+              <h2 className="font-bold font-display text-2xl tracking-tight md:text-3xl">
+                Get Involved
+              </h2>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed md:text-base">
+                Interested in joining a ministry or starting a new one?
+                We&apos;d love to hear from you and help you find your place to
+                serve.
+              </p>
+            </div>
+            <Button
+              asChild
+              className="h-11 shrink-0 rounded-md bg-church-orange px-6 font-medium text-white shadow-none hover:bg-church-orange-dark"
+              size="lg"
+            >
+              <Link to="/contact#hero">Contact Us</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </Layout>
