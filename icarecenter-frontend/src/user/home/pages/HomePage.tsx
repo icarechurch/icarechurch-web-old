@@ -101,39 +101,56 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="bg-church-cream py-20" id="about">
-        <div className="container mx-auto px-4">
-          <div className="grid items-center gap-12 md:grid-cols-2">
-            <div>
-              <h2 className="mb-6 font-bold font-display text-4xl text-foreground md:text-[2.4rem]">
+      {/* About */}
+      <section className="bg-church-cream py-20 md:py-28" id="about">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
                 About Our Church
+              </p>
+              <h2 className="mb-6 font-bold font-display text-3xl text-church-navy leading-tight tracking-tight md:text-4xl lg:text-[2.65rem]">
+                A place of acceptance, peace, and joy.
               </h2>
-              <p className="mb-6 text-lg text-muted-foreground leading-relaxed">
-                I Care Center welcomes everyone seeking God's love. We are a
-                place of acceptance, peace, and joy in Olongapo City where
+              <p className="mb-8 max-w-prose text-base text-muted-foreground leading-relaxed md:text-lg">
+                I Care Center welcomes everyone seeking God&apos;s love. We are
+                a place of acceptance, peace, and joy in Olongapo City where
                 people of different ages and backgrounds worship and serve
                 together. Join us as we grow in faith and follow Jesus as one
                 family.
               </p>
               <Button
                 asChild
-                className="bg-church-navy hover:bg-church-navy/90"
+                className="h-11 rounded-md bg-church-navy px-6 font-medium text-white shadow-none transition-colors hover:bg-church-navy/90"
               >
-              <Link to="/about">Explore Our History</Link>
+                <Link to="/about">Explore Our History</Link>
               </Button>
             </div>
-            <div className="relative">
-              <img
-                alt="Church community worshiping together"
-                className="rounded-lg shadow-2xl"
-                loading="lazy"
-                src="/during worship 2.jpeg"
-              />
-              <div className="absolute -bottom-6 -left-6 rounded-lg bg-church-gold p-6 text-church-navy shadow-xl">
-                <p className="font-bold text-3xl">
-                  {churchInfo?.pastor_name || "Pastor"}
-                </p>
-                <p className="text-sm">Senior Pastor</p>
+
+            <div className="lg:col-span-7">
+              <div className="overflow-hidden rounded-lg border border-border/70 bg-white shadow-sm">
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    alt="Church community worshiping together"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    src="/during worship 2.jpeg"
+                  />
+                </div>
+                <div className="flex flex-col justify-between gap-2 border-border/60 border-t px-6 py-4 sm:flex-row sm:items-center">
+                  <div>
+                    <p className="font-display font-semibold text-church-navy text-lg">
+                      {churchInfo?.pastor_name || "Pastor"}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      Senior Pastor
+                    </p>
+                  </div>
+                  <p className="text-muted-foreground text-sm">
+                    {churchInfo?.city || "Olongapo City"} · Over 40 Years of
+                    Ministry
+                  </p>
+                </div>
               </div>
             </div>
           </div>
