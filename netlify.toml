@@ -7,6 +7,9 @@
 [build.environment]
   NODE_VERSION = "22.23.4"
 
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
 # Apply baseline browser protections to static and SSR responses.
 [[headers]]
   for = "/*"
