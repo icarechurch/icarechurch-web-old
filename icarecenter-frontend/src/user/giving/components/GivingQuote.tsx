@@ -1,17 +1,14 @@
-import { Card, CardContent } from "@/shared/components/ui/card";
-
-export const GivingQuote = () => {
-  return (
-    <div className="mx-auto mt-12 max-w-2xl text-center md:mt-16">
-      <Card className="border-primary/20 bg-primary/5">
-        <CardContent className="pt-6">
-          <p className="text-muted-foreground text-sm italic md:text-base">
-            "Each of you should give what you have decided in your heart
-            to give, not reluctantly or under compulsion, for God loves
-            a cheerful giver." - 2 Corinthians 9:7
-          </p>
-        </CardContent>
-      </Card>
+export const GivingQuote = () => (
+  <div className="mt-12 rounded-lg bg-church-navy p-8 text-white md:p-12">
+    <div className="mx-auto max-w-3xl text-center">
+      <p className="font-display text-white/95 text-xl italic leading-relaxed md:text-2xl">
+        &ldquo;Each of you should give what you have decided in your heart to
+        give, not reluctantly or under compulsion, for God loves a cheerful
+        giver.&rdquo;
+      </p>
+      <p className="mt-4 font-medium text-church-gold text-sm">
+        2 Corinthians 9:7
+      </p>
     </div>
-  );
-};
+  </div>
+);
