@@ -6,9 +6,9 @@ import { contactApi } from "@/domains/contact/api/contact.api";
 import type { ContactMessageInput } from "@/domains/contact/model/contact.types";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { cn } from "@/shared/lib/utils";
 import { Map as ChurchMap } from "@/user/contact/components/Map";
 
 const EMPTY_FORM_DATA: ContactMessageInput = {
@@ -29,11 +29,13 @@ export default function Contact() {
   const [formData, setFormData] = useState<ContactMessageInput>(EMPTY_FORM_DATA);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formMessage, setFormMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
     setFormMessage("");
+    setIsError(false);
 
     try {
       await contactApi.sendMessage(formData);
@@ -44,6 +46,7 @@ export default function Contact() {
       toast.success(successMessage);
     } catch {
       const errorMessage = "Unable to send your message right now.";
+      setIsError(true);
       setFormMessage(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -95,12 +98,13 @@ export default function Contact() {
         </div>
       </section>
 
-      {/* Contact Info & Form */}
+      {/* Contact Info, Visit Us & Form */}
       <section className="bg-white py-16 md:py-24" id="contact-info">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Contact Info */}
+            {/* Left Column: Contact Info & Visit Us */}
             <div className="space-y-8 lg:col-span-5">
+              {/* Contact Information */}
               <div className="rounded-lg border border-border/80 bg-white p-7">
                 <h2 className="mb-6 font-bold font-display text-2xl text-church-navy">
                   Contact Information
@@ -175,7 +179,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Visit Us Card */}
+              {/* Visit Us */}
               <div
                 className="overflow-hidden rounded-lg border border-border/80 bg-white"
                 id="visit-us"
@@ -246,59 +250,67 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* Contact Form */}
+            {/* Right Column: Contact Form */}
             <div className="lg:col-span-7" id="contact-form">
-              <Card className="border-none shadow-lg">
-                <CardContent className="p-8">
-                  <h2 className="mb-6 font-bold font-display text-2xl">
+              <div className="rounded-lg border border-border/80 bg-white p-7 md:p-10">
+                <div className="mb-8 border-border/70 border-b pb-5">
+                  <h2 className="font-bold font-display text-2xl text-church-navy md:text-3xl">
                     Send us a Message
                   </h2>
-                  <form className="space-y-4" onSubmit={handleSubmit}>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label
-                          className="mb-1 block font-medium text-sm"
-                          htmlFor="firstName"
-                        >
-                          First Name
-                        </label>
-                        <Input
-                          id="firstName"
-                          name="firstName"
-                          onChange={(event) =>
-                            setFormData((current) => ({
-                              ...current,
-                              firstName: event.target.value,
-                            }))
-                          }
-                          required
-                          value={formData.firstName}
-                        />
-                      </div>
-                      <div>
-                        <label
-                          className="mb-1 block font-medium text-sm"
-                          htmlFor="lastName"
-                        >
-                          Last Name
-                        </label>
-                        <Input
-                          id="lastName"
-                          name="lastName"
-                          onChange={(event) =>
-                            setFormData((current) => ({
-                              ...current,
-                              lastName: event.target.value,
-                            }))
-                          }
-                          required
-                          value={formData.lastName}
-                        />
-                      </div>
+                  <p className="mt-1.5 text-muted-foreground text-sm">
+                    Have a question or prayer request? Fill out the form below
+                    and our team will respond soon.
+                  </p>
+                </div>
+
+                <form className="space-y-5" onSubmit={handleSubmit}>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        className="mb-1.5 block font-medium text-church-navy text-sm"
+                        htmlFor="firstName"
+                      >
+                        First Name
+                      </label>
+                      <Input
+                        id="firstName"
+                        name="firstName"
+                        onChange={(event) =>
+                          setFormData((current) => ({
+                            ...current,
+                            firstName: event.target.value,
+                          }))
+                        }
+                        required
+                        value={formData.firstName}
+                      />
                     </div>
                     <div>
                       <label
-                        className="mb-1 block font-medium text-sm"
+                        className="mb-1.5 block font-medium text-church-navy text-sm"
+                        htmlFor="lastName"
+                      >
+                        Last Name
+                      </label>
+                      <Input
+                        id="lastName"
+                        name="lastName"
+                        onChange={(event) =>
+                          setFormData((current) => ({
+                            ...current,
+                            lastName: event.target.value,
+                          }))
+                        }
+                        required
+                        value={formData.lastName}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        className="mb-1.5 block font-medium text-church-navy text-sm"
                         htmlFor="email"
                       >
                         Email
@@ -319,7 +331,7 @@ export default function Contact() {
                     </div>
                     <div>
                       <label
-                        className="mb-1 block font-medium text-sm"
+                        className="mb-1.5 block font-medium text-church-navy text-sm"
                         htmlFor="phone"
                       >
                         Phone (Optional)
@@ -337,78 +349,92 @@ export default function Contact() {
                         value={formData.phone}
                       />
                     </div>
-                    <div>
-                      <label
-                        className="mb-1 block font-medium text-sm"
-                        htmlFor="subject"
-                      >
-                        Subject
-                      </label>
-                      <Input
-                        id="subject"
-                        name="subject"
-                        onChange={(event) =>
-                          setFormData((current) => ({
-                            ...current,
-                            subject: event.target.value,
-                          }))
-                        }
-                        required
-                        value={formData.subject}
-                      />
-                    </div>
-                    <div>
-                      <label
-                        className="mb-1 block font-medium text-sm"
-                        htmlFor="message"
-                      >
-                        Message
-                      </label>
-                      <Textarea
-                        id="message"
-                        name="message"
-                        onChange={(event) =>
-                          setFormData((current) => ({
-                            ...current,
-                            message: event.target.value,
-                          }))
-                        }
-                        required
-                        rows={5}
-                        value={formData.message}
-                      />
-                    </div>
-                    <div aria-hidden="true" className="absolute -left-[9999px]">
-                      <label htmlFor="website">Website</label>
-                      <Input
-                        autoComplete="off"
-                        id="website"
-                        name="website"
-                        onChange={(event) =>
-                          setFormData((current) => ({
-                            ...current,
-                            website: event.target.value,
-                          }))
-                        }
-                        tabIndex={-1}
-                        value={formData.website}
-                      />
-                    </div>
-                    {formMessage && (
-                      <p aria-live="polite" className="text-sm" role="status">
-                        {formMessage}
-                      </p>
-                    )}
-                    <Button
-                      className="w-full"
-                      disabled={isSubmitting}
-                      type="submit"
+                  </div>
+
+                  <div>
+                    <label
+                      className="mb-1.5 block font-medium text-church-navy text-sm"
+                      htmlFor="subject"
                     >
-                      {isSubmitting ? "Sending..." : "Send Message"}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
+                      Subject
+                    </label>
+                    <Input
+                      id="subject"
+                      name="subject"
+                      onChange={(event) =>
+                        setFormData((current) => ({
+                          ...current,
+                          subject: event.target.value,
+                        }))
+                      }
+                      required
+                      value={formData.subject}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      className="mb-1.5 block font-medium text-church-navy text-sm"
+                      htmlFor="message"
+                    >
+                      Message
+                    </label>
+                    <Textarea
+                      id="message"
+                      name="message"
+                      onChange={(event) =>
+                        setFormData((current) => ({
+                          ...current,
+                          message: event.target.value,
+                        }))
+                      }
+                      required
+                      rows={6}
+                      value={formData.message}
+                    />
+                  </div>
+
+                  <div aria-hidden="true" className="absolute -left-[9999px]">
+                    <label htmlFor="website">Website</label>
+                    <Input
+                      autoComplete="off"
+                      id="website"
+                      name="website"
+                      onChange={(event) =>
+                        setFormData((current) => ({
+                          ...current,
+                          website: event.target.value,
+                        }))
+                      }
+                      tabIndex={-1}
+                      value={formData.website}
+                    />
+                  </div>
+
+                  {formMessage && (
+                    <p
+                      aria-live="polite"
+                      className={cn(
+                        "rounded-md border px-4 py-3 text-sm",
+                        isError
+                          ? "border-destructive/40 bg-destructive/5 text-destructive"
+                          : "border-emerald-600/30 bg-emerald-50 text-emerald-800"
+                      )}
+                      role="status"
+                    >
+                      {formMessage}
+                    </p>
+                  )}
+
+                  <Button
+                    className="h-11 w-full rounded-md bg-church-navy font-medium text-white shadow-none hover:bg-church-navy/90 sm:w-auto sm:px-8"
+                    disabled={isSubmitting}
+                    type="submit"
+                  >
+                    {isSubmitting ? "Sending..." : "Send Message"}
+                  </Button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
