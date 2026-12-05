@@ -157,19 +157,19 @@ const Index = () => {
         </div>
       </section>
 
-      <section
-        className="bg-gradient-to-b from-church-cream to-white py-24"
-        id="care"
-      >
-        <div className="container mx-auto px-4">
-          <div className="mx-auto mb-16 max-w-3xl text-center">
-            <span className="mb-4 inline-block rounded-full bg-church-gold/10 px-4 py-2 font-semibold text-church-gold text-sm">
-              Your Journey With Us
-            </span>
-            <h2 className="mb-4 font-bold font-display text-4xl text-church-navy md:text-5xl">
-              Our C.A.R.E. Pathway
-            </h2>
-            <p className="text-lg text-muted-foreground">
+      {/* C.A.R.E. Pathway */}
+      <section className="bg-white py-20 md:py-28" id="care">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 flex flex-col justify-between gap-6 border-border/80 border-b pb-8 md:flex-row md:items-end">
+            <div>
+              <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                Your Journey With Us
+              </p>
+              <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl lg:text-5xl">
+                Our C.A.R.E. Pathway
+              </h2>
+            </div>
+            <p className="max-w-md text-base text-muted-foreground leading-relaxed">
               A simple path to help you grow spiritually and find your place in
               our church family.
             </p>
@@ -177,18 +177,20 @@ const Index = () => {
 
           <CareGrid />
 
-          <div className="mx-auto mt-16 max-w-2xl rounded-2xl bg-white p-8 text-center shadow-2xl md:p-12">
-            <p className="mb-4 font-display text-church-navy text-xl italic md:text-2xl">
-              "Come to me, all you who are weary and burdened, and I will give
-              you rest."
-            </p>
-            <p className="font-semibold text-church-gold">- Matthew 11:28</p>
-          </div>
+          <div className="mt-12 flex flex-col justify-between gap-6 rounded-lg bg-church-navy p-8 text-white md:flex-row md:items-center md:p-12">
+            <div className="max-w-2xl">
+              <p className="font-display text-white/95 text-xl italic leading-relaxed md:text-2xl">
+                &ldquo;Come to me, all you who are weary and burdened, and I
+                will give you rest.&rdquo;
+              </p>
+              <p className="mt-3 font-medium text-church-gold text-sm">
+                Matthew 11:28
+              </p>
+            </div>
 
-          <div className="mt-12 text-center">
             <Button
               asChild
-              className="bg-church-gold font-semibold text-church-navy shadow-lg hover:bg-church-gold/90"
+              className="h-11 shrink-0 rounded-md bg-church-orange px-6 font-medium text-white shadow-none transition-colors hover:bg-church-orange-dark"
               size="lg"
             >
               <Link to="/contact">Start Your Journey Today</Link>
