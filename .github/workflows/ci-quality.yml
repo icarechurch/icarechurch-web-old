@@ -1,0 +1,35 @@
+name: CI - Quality & Ultracite
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22.23.4"
+
+jobs:
+  quality:
+    name: Typecheck, Ultracite & Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: icarecenter-frontend/package-lock.json
+      - run: npm ci
+        working-directory: icarecenter-frontend
+      - run: npm run typecheck
+        working-directory: icarecenter-frontend
+      - run: npm exec -- ultracite doctor
+        working-directory: icarecenter-frontend
+      - name: Run Ultracite (Biome CI)
+        run: npm run lint:ci
+        working-directory: icarecenter-frontend
+      - run: npm audit --audit-level=low --omit=optional
+        working-directory: icarecenter-frontend
