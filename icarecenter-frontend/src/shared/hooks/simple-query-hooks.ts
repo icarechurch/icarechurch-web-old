@@ -83,10 +83,15 @@ async function loadQuery<T>(
     return entry.data;
   }
 
-  entry.isLoading = true;
-  entry.status = "pending";
-  entry.error = null;
-  notify(entry);
+  const hasCachedData =
+    entry.status === "success" || entry.data !== undefined;
+
+  if (!hasCachedData) {
+    entry.isLoading = true;
+    entry.status = "pending";
+    entry.error = null;
+    notify(entry);
+  }
 
   const promise = queryFn()
     .then((result) => {
@@ -100,8 +105,10 @@ async function loadQuery<T>(
     .catch((error: unknown) => {
       entry.error = error;
       entry.isLoading = false;
-      entry.status = "error";
-      entry.expiresAt = 0;
+      if (!hasCachedData) {
+        entry.status = "error";
+        entry.expiresAt = 0;
+      }
       throw error;
     })
     .finally(() => {

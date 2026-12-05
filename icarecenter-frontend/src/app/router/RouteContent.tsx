@@ -39,8 +39,8 @@ function normalizePathname(pathname: string) {
   return pathname.replace(/\/+$/, "");
 }
 
-export function AppRoutes() {
-  const pathname = normalizePathname(usePathname() ?? "/");
+export function AppRoutes({ initialUrl }: { initialUrl?: string }) {
+  const pathname = normalizePathname(usePathname() ?? initialUrl ?? "/");
   const Page = routeComponents[pathname as keyof typeof routeComponents];
 
   return Page ? <Page /> : <NotFoundPage />;

@@ -17,32 +17,34 @@ export function useLoadingProgress(
 
   const allQueriesLoaded = queries.every((q) => q.isSuccess || q.isError);
   const anyQueryLoading = queries.some((q) => q.isLoading);
+  const completedCount = queries.filter((q) => q.isSuccess || q.isError).length;
+  const targetProgress =
+    queries.length > 0 ? (completedCount / queries.length) * 100 : 100;
 
   useEffect(() => {
+    if (hasLoadedOnce) return;
+
     if (!isOnline) {
       setProgress(0);
       return;
     }
 
-    const completed = queries.filter((q) => q.isSuccess || q.isError).length;
-    const calculated = (completed / queries.length) * 100;
-
     const progressInterval = setInterval(() => {
       setProgress((prev) => {
-        if (Math.abs(prev - calculated) < 1) {
+        if (Math.abs(prev - targetProgress) < 1) {
           clearInterval(progressInterval);
-          return calculated;
+          return targetProgress;
         }
-        return prev + (calculated - prev) * 0.1;
+        return prev + (targetProgress - prev) * 0.1;
       });
     }, 50);
 
     return () => clearInterval(progressInterval);
-    // Spread status strings as deps to avoid object reference churn
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queries.map((q) => q.status).join(","), isOnline]);
+  }, [hasLoadedOnce, isOnline, targetProgress]);
 
   useEffect(() => {
+    if (hasLoadedOnce) return;
+
     if (isOnline && allQueriesLoaded && !anyQueryLoading) {
       const timer = setTimeout(() => {
         setHasInitialData(true);
@@ -50,7 +52,7 @@ export function useLoadingProgress(
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [isOnline, allQueriesLoaded, anyQueryLoading]);
+  }, [allQueriesLoaded, anyQueryLoading, hasLoadedOnce, isOnline]);
 
   return { progress, hasInitialData, hasLoadedOnce };
 }

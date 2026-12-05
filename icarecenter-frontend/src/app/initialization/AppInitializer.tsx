@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 import { useBibleVerseRotator } from "@/app/initialization/useBibleVerseRotator";
-import { useEvents } from "@/domains/events/hooks/useEvents";
-import { useMinistries } from "@/domains/ministries/hooks/useMinistries";
-import { useServiceTimes } from "@/domains/service-times/hooks/useServiceTimes";
 import { useInternetStatus } from "@/app/initialization/useInternetStatus";
 import { useLoadingProgress } from "@/app/initialization/useLoadingProgress";
+import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
+import { useEventPopupSettings } from "@/domains/event-popup/hooks/useEventPopup";
+import { useEvents } from "@/domains/events/hooks/useEvents";
+import { useGallery } from "@/domains/gallery/hooks/useGallery";
+import { useGivingSettings } from "@/domains/giving/hooks/useGiving";
+import { useMinistries } from "@/domains/ministries/hooks/useMinistries";
+import { usePastors } from "@/domains/pastors/hooks/usePastors";
+import { useSermons } from "@/domains/sermons/hooks/useSermons";
+import { useServiceTimes } from "@/domains/service-times/hooks/useServiceTimes";
 
 type AppInitializerProps = {
   children: ReactNode;
@@ -13,10 +19,26 @@ type AppInitializerProps = {
 export function AppInitializer({ children }: AppInitializerProps) {
   const { isOnline } = useInternetStatus();
   const currentVerse = useBibleVerseRotator();
+  const churchInfoQuery = useChurchInfo();
   const ministriesQuery = useMinistries();
   const eventsQuery = useEvents();
   const serviceTimesQuery = useServiceTimes();
-  const criticalQueries = [ministriesQuery, eventsQuery, serviceTimesQuery];
+  const pastorsQuery = usePastors();
+  const galleryQuery = useGallery();
+  const sermonsQuery = useSermons();
+  const givingSettingsQuery = useGivingSettings();
+  const eventPopupSettingsQuery = useEventPopupSettings();
+  const criticalQueries = [
+    churchInfoQuery,
+    ministriesQuery,
+    eventsQuery,
+    serviceTimesQuery,
+    pastorsQuery,
+    galleryQuery,
+    sermonsQuery,
+    givingSettingsQuery,
+    eventPopupSettingsQuery,
+  ];
   const anyQueryLoading = criticalQueries.some((query) => query.isLoading);
   const { progress, hasInitialData, hasLoadedOnce } = useLoadingProgress(
     criticalQueries,
@@ -61,7 +83,9 @@ export function AppInitializer({ children }: AppInitializerProps) {
             <p className="text-gray-600 text-sm italic leading-relaxed">
               {currentVerse.verse}
             </p>
-            <p className="mt-2 text-gray-500 text-xs">- {currentVerse.reference}</p>
+            <p className="mt-2 text-gray-500 text-xs">
+              - {currentVerse.reference}
+            </p>
           </div>
           <div className="h-1 w-80 overflow-hidden rounded-full bg-gray-200">
             <div
