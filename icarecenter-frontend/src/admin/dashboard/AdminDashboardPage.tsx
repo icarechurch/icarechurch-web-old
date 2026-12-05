@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/shared/navigation";
 import { AdminDashboardContent } from "@/admin/dashboard/AdminDashboardContent";
 import { AdminLayout } from "@/admin/layout/AdminLayout";
 import { type TabKey } from "@/admin/layout/admin-tabs";

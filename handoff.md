@@ -74,7 +74,7 @@ with HTTP status 502.
   - `YOUTUBE_API_KEY`
   - `YOUTUBE_CHANNEL_ID`
 - Do not add either secret to Git, `.env`, `.env.example`, or any
-  `VITE_*` browser variable.
+  `NEXT_PUBLIC_*` browser variable.
 - Public YouTube discovery uses an API key; OAuth is not required because
   private data is explicitly out of scope.
 

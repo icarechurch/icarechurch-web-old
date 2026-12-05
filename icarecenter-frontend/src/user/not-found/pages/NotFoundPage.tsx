@@ -1,5 +1,5 @@
 import { Home } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/shared/navigation";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
 

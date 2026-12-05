@@ -1,6 +1,6 @@
 import { Facebook, Mail, Phone } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/shared/navigation";
 import { usePastors } from "@/domains/pastors/hooks/usePastors";
 import type { Pastor } from "@/domains/pastors/model/pastors.types";
 import { Layout } from "@/shared/components/layout/Layout";

@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/shared/navigation";
 import { toast } from "sonner";
 import { profileService } from "@/domains/auth/api/profile.api";
 import { useAuth } from "@/domains/auth/hooks/useAuth";

@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { Calendar, Clock, MapPin } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/shared/navigation";
 import { useEvents } from "@/domains/events/hooks/useEvents";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";

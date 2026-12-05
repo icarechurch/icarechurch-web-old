@@ -23,7 +23,7 @@ The function validates and bounds every field server-side, rejects malformed
 requests, silently suppresses a non-empty honeypot, sends plain-text content,
 and returns generic errors without exposing provider responses or stack traces.
 Gmail SMTP secrets belong in Supabase Auth SMTP settings and Supabase Function
-Secrets only; they must not be added to Netlify `VITE_` variables or frontend
+Secrets only; they must not be added to Netlify `NEXT_PUBLIC_` variables or frontend
 source files.
 
 This document outlines security considerations, best practices, and implemented security measures for the iCare Church Website.
@@ -304,8 +304,8 @@ function validateFile(file: File) {
 ### Required Variables
 
 ```env
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
 ```
 
 ### Security Guidelines
@@ -314,7 +314,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_anon_key
 2. **Use Anon Key**: Never use service role key in frontend
 3. **Environment-Specific**: Different keys for dev/staging/production
 4. **Netlify Variables**: Set in Netlify dashboard, not in code
-5. **VITE_ Prefix**: Required for Vite to expose variables to frontend
+5. **NEXT_PUBLIC_ Prefix**: Required for Next.js to expose variables to the browser bundle
 
 ### What NOT to Do
 
@@ -341,7 +341,7 @@ const API_KEY = "sk_live_abc123";
 ✅ **Use environment variables**
 ```typescript
 // Good
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 ```
 
 ✅ **Keep `.env.local` gitignored**
@@ -354,7 +354,7 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 ✅ **Use anon key with RLS**
 ```typescript
 // Good - RLS protects data
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 ```
 
 ## Content Security

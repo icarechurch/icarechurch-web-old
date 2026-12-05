@@ -1,5 +1,5 @@
 import { Mail, MapPin, Phone } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/shared/navigation";
 import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
 
 const exploreLinks = [

@@ -1,7 +1,6 @@
 import { ArrowDown } from "lucide-react";
-import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
 import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
+import { Link } from "@/shared/navigation";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
 import { createChurchStructuredData } from "@/shared/seo/organization-structured-data";
@@ -20,11 +19,9 @@ const Index = () => {
 
   return (
     <Layout hideNavbarUntilSection="about">
-      <Helmet>
-        <script type="application/ld+json">
-          {JSON.stringify(createChurchStructuredData(churchInfo ?? null))}
-        </script>
-      </Helmet>
+      <script type="application/ld+json">
+        {JSON.stringify(createChurchStructuredData(churchInfo ?? null))}
+      </script>
       <EventPopup />
 
       {/* Hero */}

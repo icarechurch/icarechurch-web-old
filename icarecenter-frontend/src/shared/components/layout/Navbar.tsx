@@ -1,8 +1,8 @@
 import { Menu, Settings, User, X } from "lucide-react";
 import { type MouseEvent, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/domains/auth/hooks/useAuth";
 import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
+import { Link, useLocation, useNavigate } from "@/shared/navigation";
 import {
   Accordion,
   AccordionContent,

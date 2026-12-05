@@ -229,7 +229,13 @@ export function useMutation<TVariables, TData>({
     }
   };
 
-  return { mutate, mutateAsync: mutate, isLoading, error };
+  return {
+    mutate,
+    mutateAsync: mutate,
+    isLoading,
+    isPending: isLoading,
+    error,
+  };
 }
 
 export function useQueryClient() {

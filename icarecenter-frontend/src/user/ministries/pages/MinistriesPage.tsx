@@ -1,6 +1,6 @@
 import { Users } from "lucide-react";
-import { Link } from "react-router-dom";
 import { useMinistries } from "@/domains/ministries/hooks/useMinistries";
+import { Link } from "@/shared/navigation";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";

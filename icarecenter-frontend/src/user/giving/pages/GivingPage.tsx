@@ -1,7 +1,7 @@
 import { Download, ExternalLink, MapPin, QrCode } from "lucide-react";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { useGivingSettings } from "@/domains/giving/hooks/useGiving";
+import { Link } from "@/shared/navigation";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";

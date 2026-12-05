@@ -1,7 +1,7 @@
 import { Accessibility, Baby, Clock, MapPin, Users } from "lucide-react";
-import { Link } from "react-router-dom";
 import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
 import { useServiceTimes } from "@/domains/service-times/hooks/useServiceTimes";
+import { Link } from "@/shared/navigation";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";

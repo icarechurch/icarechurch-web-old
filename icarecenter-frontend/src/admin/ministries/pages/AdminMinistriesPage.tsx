@@ -52,11 +52,21 @@ import {
   FORM_FIELDS,
   IMAGE_UPLOAD_CONFIG,
   MINISTRY_CATEGORIES,
+  type MinistryCategory,
   SECTION_TITLES,
   TOAST_MESSAGES,
 } from "@/admin/ministries/ministries.constants";
 import { ImageUpload } from "@/shared/components/media/ImageUpload";
 import { SortableMinistryCard } from "@/admin/ministries/components/SortableMinistryCard";
+
+type MinistryForm = {
+  name: string;
+  description: string;
+  leader: string;
+  meeting_time: string;
+  image_url: string;
+  category: MinistryCategory;
+};
 
 export function AdminMinistriesPage() {
   const { data: ministries, isLoading } = useMinistries();
@@ -64,7 +74,7 @@ export function AdminMinistriesPage() {
     useMinistryMutations();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Ministry | null>(null);
-  const [form, setForm] = useState(DEFAULT_FORM_STATE);
+  const [form, setForm] = useState<MinistryForm>(DEFAULT_FORM_STATE);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const sensors = useSensors(
