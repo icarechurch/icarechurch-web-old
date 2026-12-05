@@ -4,11 +4,13 @@ import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
 import { useServiceTimes } from "@/domains/service-times/hooks/useServiceTimes";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { expectItems } from "@/shared/constants/expect-items";
 
 const LOADING_CARD_KEYS = ["service-skeleton-1", "service-skeleton-2"];
+
+const DIRECTIONS_URL =
+  "https://www.google.com/maps/dir/?api=1&destination=14.848607,120.312585";
 
 export default function ServicesPage() {
   const { data: serviceTimes, isLoading } = useServiceTimes();
@@ -147,127 +149,153 @@ export default function ServicesPage() {
 
       {/* What to Expect */}
       <section
-        className="section-padding bg-gradient-to-b from-white to-secondary/20"
+        className="border-border/60 border-y bg-church-cream py-20 md:py-24"
         id="expect"
       >
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-12 text-center">
-              <span className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-2 font-semibold text-primary text-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 flex flex-col justify-between gap-4 border-border/80 border-b pb-8 md:flex-row md:items-end">
+            <div>
+              <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
                 First Time?
-              </span>
-              <h2 className="mb-4 font-bold font-display text-3xl md:text-4xl">
+              </p>
+              <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
                 What to Expect
               </h2>
-              <p className="mx-auto max-w-2xl text-muted-foreground">
-                We want your first visit to feel comfortable and welcoming.
-                Here's what you can look forward to.
-              </p>
             </div>
+            <p className="max-w-md text-muted-foreground text-sm leading-relaxed md:text-base">
+              We want your first visit to feel comfortable and welcoming.
+              Here&apos;s what you can look forward to.
+            </p>
+          </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              {expectItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Card
-                    className="group relative overflow-hidden border-none bg-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-                    key={item.number}
-                  >
-                    {/* Gradient accent bar */}
-                    <div
-                      className={`absolute top-0 left-0 h-1 w-full bg-gradient-to-r ${item.gradient}`}
+          <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
+            {expectItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  className="flex flex-col justify-between bg-white p-8 transition-colors duration-200 hover:bg-church-cream/50"
+                  key={item.number}
+                >
+                  <div className="mb-8 flex items-center justify-between">
+                    <span className="font-medium text-muted-foreground text-xs uppercase tracking-[0.14em]">
+                      Step {item.number}
+                    </span>
+                    <Icon
+                      aria-hidden="true"
+                      className="h-5 w-5 text-church-orange"
+                      strokeWidth={1.75}
                     />
-
-                    <CardContent className="p-6 md:p-8">
-                      <div className="flex items-start gap-4">
-                        {/* Icon container */}
-                        <div
-                          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${item.bgGlow} transition-transform duration-300 group-hover:scale-110`}
-                        >
-                          <Icon
-                            className="h-7 w-7"
-                            style={{ color: item.iconColor }}
-                          />
-                        </div>
-
-                        {/* Content */}
-                        <div className="flex-1">
-                          <div className="mb-2 flex items-center gap-2">
-                            <span
-                              className={`flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-r ${item.gradient} font-bold text-white text-xs`}
-                            >
-                              {item.number}
-                            </span>
-                            <h4 className="font-bold text-lg">{item.title}</h4>
-                          </div>
-                          <p className="text-muted-foreground leading-relaxed">
-                            {item.description}
-                          </p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
+                  </div>
+                  <div>
+                    <h4 className="mb-2 font-display font-semibold text-church-navy text-xl">
+                      {item.title}
+                    </h4>
+                    <p className="text-muted-foreground text-sm leading-relaxed md:text-base">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Location */}
-      <section className="section-padding bg-secondary/30" id="location">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-4xl space-y-12">
-            <div className="space-y-6 text-center">
-              <h2 className="font-bold font-display text-3xl">
-                Planning to visit?
-              </h2>
-              <div className="flex flex-col items-center justify-center gap-2">
-                <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                  <MapPin className="h-8 w-8 text-primary" />
+      <section className="bg-white py-20 md:py-24" id="location">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-8 lg:col-span-7">
+              <div>
+                <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                  Visit Us
+                </p>
+                <h2 className="mb-3 font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                  Planning to visit?
+                </h2>
+                {churchInfo?.address ? (
+                  <p className="text-base text-muted-foreground leading-relaxed">
+                    {churchInfo.address}
+                    {churchInfo.city ? `, ${churchInfo.city}` : ""}
+                    {churchInfo.state ? `, ${churchInfo.state}` : ""}
+                    {churchInfo.zip ? ` ${churchInfo.zip}` : ""}
+                  </p>
+                ) : (
+                  <p className="text-base text-muted-foreground leading-relaxed">
+                    We would love to welcome you in person this Sunday in
+                    Olongapo City.
+                  </p>
+                )}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border border-border/80 bg-church-cream/40 p-6">
+                  <Accessibility
+                    aria-hidden="true"
+                    className="mb-4 h-5 w-5 text-church-orange"
+                    strokeWidth={1.75}
+                  />
+                  <h4 className="mb-1.5 font-display font-semibold text-church-navy text-lg">
+                    Accessibility
+                  </h4>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Our facilities are fully wheelchair accessible with
+                    designated seating.
+                  </p>
                 </div>
-                <Link to="/contact#visit-us">
-                  <Button
-                    className="font-semibold text-lg"
-                    size="lg"
-                    variant="default"
-                  >
-                    View Our Location
-                  </Button>
-                </Link>
+
+                <div className="rounded-lg border border-border/80 bg-church-cream/40 p-6">
+                  <Baby
+                    aria-hidden="true"
+                    className="mb-4 h-5 w-5 text-church-orange"
+                    strokeWidth={1.75}
+                  />
+                  <h4 className="mb-1.5 font-display font-semibold text-church-navy text-lg">
+                    Kids Ministry
+                  </h4>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    Safe, fun, and engaging spaces for children of all ages
+                    during service.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card className="group border-none text-center shadow-md transition-all hover:shadow-lg">
-                <CardContent className="space-y-4 p-6">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-church-gold/20 transition-transform group-hover:scale-110">
-                    <Accessibility className="h-6 w-6 text-church-gold-dark" />
-                  </div>
-                  <div>
-                    <h4 className="mb-2 font-bold text-lg">Accessibility</h4>
-                    <p className="text-muted-foreground text-sm">
-                      Our facilities are fully wheelchair accessible with
-                      designated seating.
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="group border-none text-center shadow-md transition-all hover:shadow-lg">
-                <CardContent className="space-y-4 p-6">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-church-gold/20 transition-transform group-hover:scale-110">
-                    <Baby className="h-6 w-6 text-church-gold-dark" />
-                  </div>
-                  <div>
-                    <h4 className="mb-2 font-bold text-lg">Kids Ministry</h4>
-                    <p className="text-muted-foreground text-sm">
-                      Safe, fun, and engaging spaces for children of all ages
-                      during service.
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+            <div className="rounded-lg bg-church-navy p-8 text-white md:p-10 lg:col-span-5">
+              <div className="mb-6 flex items-center gap-2 text-church-gold">
+                <MapPin aria-hidden="true" className="h-5 w-5" />
+                <span className="font-semibold text-xs uppercase tracking-[0.14em]">
+                  Find Our Campus
+                </span>
+              </div>
+              <h3 className="mb-3 font-bold font-display text-2xl leading-snug">
+                See the campus map and let us know you&apos;re coming.
+              </h3>
+              <p className="mb-8 text-sm text-white/80 leading-relaxed">
+                Free parking is available on-site, and our welcome team will be
+                happy to assist you when you arrive.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                <Button
+                  asChild
+                  className="h-11 rounded-md bg-church-orange px-6 font-medium text-white shadow-none hover:bg-church-orange-dark"
+                >
+                  <Link to="/contact#visit-us">View Our Location</Link>
+                </Button>
+                <Button
+                  asChild
+                  className="h-11 rounded-md border-white/35 bg-white/5 px-6 font-medium text-white shadow-none hover:bg-white hover:text-church-navy"
+                  variant="outline"
+                >
+                  <a
+                    href={DIRECTIONS_URL}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Get Directions
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -275,4 +303,3 @@ export default function ServicesPage() {
     </Layout>
   );
 }
-// Force rebuild
