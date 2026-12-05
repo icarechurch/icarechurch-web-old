@@ -84,6 +84,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.10",
+    "@netlify/plugin-nextjs": "^5.16.10",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.16.5",
     "@types/react": "^18.3.23",
@@ -104,8 +105,8 @@
     "type-is": {
       "content-type": "2.0.0"
     },
-    "glob": "14.0.2",
-    "minimatch": "11.0.9",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
     "qs": "6.17.1",
     "systeminformation": "5.33.30",
     "strip-ansi@7.2.0": {
