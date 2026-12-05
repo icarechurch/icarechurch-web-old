@@ -172,20 +172,27 @@ export default function Ministries() {
       </div>
 
       {/* Get Involved CTA */}
-      <section className="section-padding bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-4 font-bold font-display text-3xl">Get Involved</h2>
-          <p className="mx-auto mb-8 max-w-2xl opacity-90">
-            Interested in joining a ministry or starting a new one? We&apos;d
-            love to hear from you and help you find your place to serve.
-          </p>
-          <Button
-            asChild
-            className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-            size="lg"
-          >
-            <Link to="/contact#hero">Contact Us</Link>
-          </Button>
+      <section className="bg-white py-16 md:py-20" id="get-involved">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 rounded-lg bg-church-navy p-8 text-white md:flex-row md:items-center md:p-12">
+            <div className="max-w-xl">
+              <h2 className="font-bold font-display text-2xl tracking-tight md:text-3xl">
+                Get Involved
+              </h2>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed md:text-base">
+                Interested in joining a ministry or starting a new one?
+                We&apos;d love to hear from you and help you find your place to
+                serve.
+              </p>
+            </div>
+            <Button
+              asChild
+              className="h-11 shrink-0 rounded-md bg-church-orange px-6 font-medium text-white shadow-none hover:bg-church-orange-dark"
+              size="lg"
+            >
+              <Link to="/contact#hero">Contact Us</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </Layout>
