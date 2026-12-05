@@ -1,7 +1,9 @@
 import { format } from "date-fns";
 import { Calendar, Clock, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useEvents } from "@/domains/events/hooks/useEvents";
 import { Layout } from "@/shared/components/layout/Layout";
+import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const LOADING_CARD_KEYS = [
@@ -188,14 +190,35 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* Newsletter CTA */}
-      <section className="section-padding bg-secondary/30" id="newsletter">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-4 font-bold font-display text-3xl">Stay Updated</h2>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            Subscribe to our newsletter to receive updates about upcoming
-            events, special services, and church news.
-          </p>
+      {/* Stay Updated CTA */}
+      <section className="bg-white pb-16 md:pb-20" id="newsletter">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 rounded-lg bg-church-navy p-8 text-white md:flex-row md:items-center md:p-12">
+            <div className="max-w-xl">
+              <h2 className="font-bold font-display text-2xl tracking-tight md:text-3xl">
+                Stay Updated
+              </h2>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed md:text-base">
+                Have questions about an upcoming gathering or want to stay in
+                the loop with our church family? Reach out or join us online.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                asChild
+                className="h-11 rounded-md bg-church-orange px-6 font-medium text-white shadow-none hover:bg-church-orange-dark"
+              >
+                <Link to="/contact">Connect With Us</Link>
+              </Button>
+              <Button
+                asChild
+                className="h-11 rounded-md border-white/35 bg-white/5 px-6 font-medium text-white shadow-none hover:bg-white hover:text-church-navy"
+                variant="outline"
+              >
+                <Link to="/sermons">Watch Online</Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
     </Layout>
