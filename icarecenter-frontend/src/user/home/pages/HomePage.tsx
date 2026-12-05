@@ -1,14 +1,22 @@
+import { ArrowDown } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
-import { CareGrid } from "@/user/ministries/components/CareGrid";
-import { EventPopup } from "@/user/home/components/EventPopup";
+import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
 import { createChurchStructuredData } from "@/shared/seo/organization-structured-data";
-import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
+import { EventPopup } from "@/user/home/components/EventPopup";
+import { CareGrid } from "@/user/ministries/components/CareGrid";
 
 const Index = () => {
   const { data: churchInfo } = useChurchInfo();
+
+  const handleScrollToAbout = () => {
+    const aboutSection = document.getElementById("about");
+    if (aboutSection) {
+      aboutSection.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   return (
     <Layout hideNavbarUntilSection="about">
@@ -19,50 +27,76 @@ const Index = () => {
       </Helmet>
       <EventPopup />
 
+      {/* Hero */}
       <section
-        className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-church-navy via-church-navy/95 to-church-gold/20"
+        className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-church-navy via-church-navy/95 to-church-gold/20"
         id="hero"
       >
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1920')] bg-center bg-cover opacity-40" />
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="container relative z-10 mx-auto px-4 text-center">
-          <p className="mb-4 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 font-medium text-sm text-white/90">
-            You're welcome here
-          </p>
-          <h1 className="mb-6 animate-fade-in font-bold font-display text-5xl leading-tight text-white md:text-7xl">
-            Welcome to
-            <br />
-            <span className="text-church-gold">
-              I Care Center - The Refuge Church
-            </span>
-          </h1>
-          <p className="mx-auto mb-8 max-w-2xl text-white/80 text-xl md:text-2xl">
-            A Christ-centered church family in Olongapo City where people
-            worship, grow, and serve together.
-          </p>
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Button
-              asChild
-              className="bg-church-orange font-semibold text-white transition-colors duration-300 hover:bg-church-orange/90"
-              size="lg"
-            >
-              <Link to="/services">Join Us This Sunday</Link>
-            </Button>
-            <Button
-              asChild
-              className="border border-white/40 bg-transparent font-semibold text-white transition-colors duration-300 hover:bg-white hover:text-church-navy"
-              size="lg"
-            >
-              <Link to="/sermons">Watch Online</Link>
-            </Button>
+        <div className="absolute inset-0 bg-gradient-to-t from-church-navy/90 via-black/45 to-black/35" />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 pt-20 pb-8 sm:px-6 lg:px-8">
+          <div className="my-auto max-w-4xl py-12">
+            <h1 className="mb-6 font-bold font-display text-4xl text-white leading-[1.08] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+              Welcome to
+              <br />
+              <span className="text-church-gold">
+                I Care Center - The Refuge Church
+              </span>
+            </h1>
+
+            <p className="mb-9 max-w-xl text-lg text-white/85 leading-relaxed md:text-xl">
+              A Christ-centered church family in{" "}
+              {churchInfo?.city || "Olongapo City"} where people worship, grow,
+              and serve together.
+            </p>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button
+                asChild
+                className="h-11 rounded-md bg-church-orange px-6 font-medium text-white shadow-none transition-colors hover:bg-church-orange-dark"
+                size="lg"
+              >
+                <Link to="/services">Join Us This Sunday</Link>
+              </Button>
+              <Button
+                asChild
+                className="h-11 rounded-md border border-white/40 bg-white/5 px-6 font-medium text-white shadow-none transition-colors hover:bg-white hover:text-church-navy"
+                size="lg"
+                variant="outline"
+              >
+                <Link to="/sermons">Watch Online</Link>
+              </Button>
+            </div>
           </div>
-          <div className="mt-6">
-            <Link
-              className="font-medium text-white/90 underline-offset-4 transition-colors hover:text-white hover:underline"
-              to="/about"
+
+          <div className="flex flex-col justify-between gap-4 border-white/15 border-t pt-5 text-sm text-white/80 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link className="transition-colors hover:text-white" to="/about">
+                About Our Church
+              </Link>
+              <Link
+                className="transition-colors hover:text-white"
+                to="/services"
+              >
+                Service Times
+              </Link>
+              <Link
+                className="transition-colors hover:text-white"
+                to="/contact"
+              >
+                Plan Your Visit
+              </Link>
+            </div>
+
+            <button
+              className="inline-flex items-center gap-2 self-start text-white/80 transition-colors hover:text-white sm:self-auto"
+              onClick={handleScrollToAbout}
+              type="button"
             >
-              Learn more about our church
-            </Link>
+              <span>Explore our story</span>
+              <ArrowDown className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </section>
