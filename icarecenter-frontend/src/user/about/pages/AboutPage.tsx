@@ -1,8 +1,10 @@
-import { Facebook, Mail, Phone} from "lucide-react";
+import { Facebook, Mail, Phone } from "lucide-react";
 import { useState } from "react";
+import { Link } from "@/shared/navigation";
+import { usePastors } from "@/domains/pastors/hooks/usePastors";
+import type { Pastor } from "@/domains/pastors/model/pastors.types";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -10,8 +12,6 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { CORE_VALUES } from "@/shared/constants/core-values";
-import { usePastors } from "@/domains/pastors/hooks/usePastors";
-import type { Pastor } from "@/domains/pastors/model/pastors.types";
 import { HistoryGallery } from "@/user/about/components/HistoryGallery";
 import { MissionVision } from "@/user/about/components/MissionVision";
 
@@ -22,27 +22,69 @@ export default function About() {
   return (
     <Layout>
       {/* Hero */}
-      <section className="hero-gradient py-20" id="hero">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="mb-4 font-bold font-display text-4xl md:text-5xl">
-            <span className="text-gradient">About</span>{" "}
-            <span className="text-black">Our Church</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            For over 40+ years, I Care Center - Refuge has been a beacon of hope
-            in our community.
-          </p>
+      <section
+        className="border-border/70 border-b bg-church-cream py-16 md:py-24"
+        id="hero"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+              Who We Are
+            </p>
+            <h1 className="mb-5 font-bold font-display text-4xl leading-tight tracking-tight md:text-5xl lg:text-6xl">
+              <span className="text-church-orange">About</span>{" "}
+              <span className="text-black">Our Church</span>
+            </h1>
+            <p className="max-w-2xl text-base text-muted-foreground leading-relaxed md:text-lg">
+              For over 40+ years, I Care Center - Refuge has been a beacon of
+              hope in our community.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-border/70 border-t pt-5 text-sm">
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#story"
+              >
+                Our History
+              </a>
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#mission"
+              >
+                Mission &amp; Vision
+              </a>
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#values"
+              >
+                Core Values
+              </a>
+              {pastors && pastors.length > 0 && (
+                <a
+                  className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                  href="#pastor"
+                >
+                  Leadership
+                </a>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
       {/* History */}
-      <section className="section-padding" id="story">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto mb-12 max-w-3xl text-center">
-            <h2 className="mb-4 font-bold font-display text-3xl md:text-4xl">
-              Our History
-            </h2>
-            <p className="text-muted-foreground">
+      <section className="bg-white py-20 md:py-24" id="story">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-4 border-border/80 border-b pb-8 md:flex-row md:items-end">
+            <div>
+              <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                Heritage
+              </p>
+              <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                Our History
+              </h2>
+            </div>
+            <p className="max-w-md text-muted-foreground text-sm leading-relaxed md:text-base">
               A collection of moments from the life of I Care Center - Refuge,
               shared with gratitude for the people and community who have
               shaped our journey.
@@ -53,33 +95,65 @@ export default function About() {
       </section>
 
       {/* Mission & Vision */}
-      <section className="section-padding bg-secondary/30" id="mission">
-        <div className="container mx-auto px-4">
-          <div className="grid gap-8 md:grid-cols-2">
-            <MissionVision />
+      <section
+        className="border-border/60 border-y bg-church-cream py-20 md:py-24"
+        id="mission"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10">
+            <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+              Purpose
+            </p>
+            <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+              Mission &amp; Vision
+            </h2>
           </div>
+          <MissionVision />
         </div>
       </section>
 
       {/* Values */}
-      <section className="section-padding" id="values">
-        <div className="container mx-auto px-4">
-          <div className="mb-12 text-center">
-            <h2 className="mb-4 font-bold font-display text-3xl md:text-4xl">
-              Our Core Values
-            </h2>
+      <section className="bg-white py-20 md:py-24" id="values">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-4 border-border/80 border-b pb-8 md:flex-row md:items-end">
+            <div>
+              <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                What Guides Us
+              </p>
+              <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                Our Core Values
+              </h2>
+            </div>
+            <p className="max-w-md text-muted-foreground text-sm leading-relaxed md:text-base">
+              Four commitments that shape how we worship, disciple, and care for
+              one another.
+            </p>
           </div>
-          <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+
+          <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
             {CORE_VALUES.map((value) => (
-              <Card className="border-none shadow-lg" key={value.title}>
-                <CardContent className="space-y-4 p-8 text-center">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                    <value.icon className="h-8 w-8 text-primary" />
-                  </div>
-                  <h4 className="font-semibold text-xl">{value.title}</h4>
-                  <p className="text-muted-foreground">{value.desc}</p>
-                </CardContent>
-              </Card>
+              <div
+                className="flex flex-col justify-between bg-white p-7 transition-colors duration-200 hover:bg-church-cream/60"
+                key={value.title}
+              >
+                <div className="mb-8">
+                  <value.icon
+                    aria-hidden="true"
+                    className="h-5 w-5 text-church-orange"
+                    strokeWidth={1.75}
+                  />
+                </div>
+                <div>
+                  <h4 className="font-display font-semibold text-church-navy text-xl">
+                    {value.title}
+                  </h4>
+                  {value.desc && (
+                    <p className="mt-2 text-muted-foreground text-sm leading-relaxed">
+                      {value.desc}
+                    </p>
+                  )}
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -87,139 +161,189 @@ export default function About() {
 
       {/* Pastors */}
       {pastors && pastors.length > 0 && (
-        <section className="section-padding bg-secondary/30" id="pastor">
-          <div className="container mx-auto px-4">
-            <div className="mb-12 text-center">
-              <h2 className="mb-4 font-bold font-display text-3xl md:text-4xl">
-                Meet Our {pastors.length === 1 ? "Pastor" : "Pastors"}
-              </h2>
-              <p className="mx-auto max-w-2xl text-muted-foreground">
+        <section
+          className="border-border/60 border-t bg-church-cream py-20 md:py-24"
+          id="pastor"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-12 flex flex-col justify-between gap-4 border-border/80 border-b pb-8 md:flex-row md:items-end">
+              <div>
+                <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                  Leadership
+                </p>
+                <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                  Meet Our {pastors.length === 1 ? "Pastor" : "Pastors"}
+                </h2>
+              </div>
+              <p className="max-w-md text-muted-foreground text-sm leading-relaxed md:text-base">
                 Our leadership team guides our congregation with compassion and
                 dedication, helping us grow in spiritual maturity and community
                 service.
               </p>
             </div>
-            <div
-              className={`mx-auto flex max-w-5xl flex-wrap justify-center gap-8 ${
-                pastors.length === 1 ? "max-w-md" : ""
-              }`}
-            >
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {pastors.map((pastor) => (
-                <Card
-                  className="w-full max-w-sm border-none shadow-lg md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.5rem)]"
+                <div
+                  className="flex flex-col overflow-hidden rounded-lg border border-border/80 bg-white transition-colors hover:border-church-navy/35"
                   key={pastor.id}
                 >
-                  <CardContent className="space-y-4 p-8 text-center">
-                    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary/10">
-                      {pastor.image_url ? (
-                        <img
-                          alt={pastor.name}
-                          className="h-24 w-24 rounded-full object-cover"
-                          src={pastor.image_url}
-                        />
-                      ) : (
-                        <span className="font-bold font-display text-3xl text-primary">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-church-navy">
+                    {pastor.image_url ? (
+                      <img
+                        alt={pastor.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        src={pastor.image_url}
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <span className="font-bold font-display text-5xl text-church-gold">
                           {pastor.name.charAt(0)}
                         </span>
-                      )}
-                    </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between gap-5 p-6">
                     <div>
-                      <h3 className="font-semibold text-xl">{pastor.name}</h3>
+                      <h3 className="font-display font-semibold text-church-navy text-xl">
+                        {pastor.name}
+                      </h3>
                       {pastor.title && (
-                        <p className="text-primary text-sm">{pastor.title}</p>
+                        <p className="mt-1 text-church-orange text-sm font-medium">
+                          {pastor.title}
+                        </p>
                       )}
                     </div>
+
                     <Button
+                      className="w-full rounded-md border-border bg-white text-church-navy hover:bg-church-cream hover:text-church-navy"
                       onClick={() => setSelectedPastor(pastor)}
                       variant="outline"
                     >
                       Learn More
                     </Button>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </section>
       )}
 
+      {/* Closing CTA */}
+      <section className="bg-white py-16 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 rounded-lg bg-church-navy p-8 text-white md:flex-row md:items-center md:p-12">
+            <div className="max-w-xl">
+              <h2 className="font-bold font-display text-2xl tracking-tight md:text-3xl">
+                Experience a Sunday gathering with us.
+              </h2>
+              <p className="mt-2 text-sm text-white/80 md:text-base">
+                Find service times, directions, and what to expect on your
+                first visit.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                asChild
+                className="h-11 rounded-md bg-church-orange px-6 font-medium text-white shadow-none hover:bg-church-orange-dark"
+              >
+                <Link to="/services">Service Times</Link>
+              </Button>
+              <Button
+                asChild
+                className="h-11 rounded-md border-white/35 bg-white/5 px-6 font-medium text-white shadow-none hover:bg-white hover:text-church-navy"
+                variant="outline"
+              >
+                <Link to="/contact">Plan Your Visit</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Pastor Details Modal */}
       <Dialog
         onOpenChange={(open) => !open && setSelectedPastor(null)}
-        open={!!selectedPastor}
+        open={Boolean(selectedPastor)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md border-border/80">
           <DialogHeader>
-            <DialogTitle className="text-center">
+            <DialogTitle className="font-display text-2xl text-church-navy">
               {selectedPastor?.name}
             </DialogTitle>
           </DialogHeader>
           {selectedPastor && (
             <div className="space-y-6">
-              {/* Pastor Image */}
-              <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-full bg-primary/10">
-                {selectedPastor.image_url ? (
-                  <img
-                    alt={selectedPastor.name}
-                    className="h-32 w-32 rounded-full object-cover"
-                    src={selectedPastor.image_url}
-                  />
-                ) : (
-                  <span className="font-bold font-display text-5xl text-primary">
-                    {selectedPastor.name.charAt(0)}
-                  </span>
+              <div className="flex items-center gap-4">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-church-navy">
+                  {selectedPastor.image_url ? (
+                    <img
+                      alt={selectedPastor.name}
+                      className="h-full w-full object-cover"
+                      src={selectedPastor.image_url}
+                    />
+                  ) : (
+                    <span className="font-bold font-display text-3xl text-church-gold">
+                      {selectedPastor.name.charAt(0)}
+                    </span>
+                  )}
+                </div>
+                {selectedPastor.title && (
+                  <p className="font-medium text-church-orange text-sm">
+                    {selectedPastor.title}
+                  </p>
                 )}
               </div>
 
-              {/* Title */}
-              {selectedPastor.title && (
-                <p className="text-center text-primary">
-                  {selectedPastor.title}
-                </p>
-              )}
-
-              {/* Bio */}
               {selectedPastor.bio && (
-                <div className="space-y-2">
-                  <h4 className="font-semibold">About</h4>
-                  <p className="text-muted-foreground text-sm">
+                <div className="space-y-2 border-border/70 border-t pt-4">
+                  <h4 className="font-semibold text-church-navy text-sm">
+                    About
+                  </h4>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
                     {selectedPastor.bio}
                   </p>
                 </div>
               )}
 
-              {/* Contact Details */}
-              <div className="space-y-3">
-                {selectedPastor.phone && (
-                  <a
-                    className="flex items-center gap-3 text-muted-foreground transition-colors hover:text-primary"
-                    href={`tel:${selectedPastor.phone}`}
-                  >
-                    <Phone className="h-5 w-5" />
-                    <span>{selectedPastor.phone}</span>
-                  </a>
-                )}
-                {selectedPastor.email && (
-                  <a
-                    className="flex items-center gap-3 text-muted-foreground transition-colors hover:text-primary"
-                    href={`mailto:${selectedPastor.email}`}
-                  >
-                    <Mail className="h-5 w-5" />
-                    <span>{selectedPastor.email}</span>
-                  </a>
-                )}
-                {selectedPastor.facebook_url && (
-                  <a
-                    className="flex items-center gap-3 text-muted-foreground transition-colors hover:text-primary"
-                    href={selectedPastor.facebook_url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <Facebook className="h-5 w-5" />
-                    <span>Facebook Profile</span>
-                  </a>
-                )}
-              </div>
+              {(selectedPastor.phone ||
+                selectedPastor.email ||
+                selectedPastor.facebook_url) && (
+                <div className="space-y-3 border-border/70 border-t pt-4">
+                  {selectedPastor.phone && (
+                    <a
+                      className="flex items-center gap-3 text-muted-foreground text-sm transition-colors hover:text-foreground"
+                      href={`tel:${selectedPastor.phone}`}
+                    >
+                      <Phone className="h-4 w-4 text-church-orange" />
+                      <span>{selectedPastor.phone}</span>
+                    </a>
+                  )}
+                  {selectedPastor.email && (
+                    <a
+                      className="flex items-center gap-3 text-muted-foreground text-sm transition-colors hover:text-foreground"
+                      href={`mailto:${selectedPastor.email}`}
+                    >
+                      <Mail className="h-4 w-4 text-church-orange" />
+                      <span>{selectedPastor.email}</span>
+                    </a>
+                  )}
+                  {selectedPastor.facebook_url && (
+                    <a
+                      className="flex items-center gap-3 text-muted-foreground text-sm transition-colors hover:text-foreground"
+                      href={selectedPastor.facebook_url}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <Facebook className="h-4 w-4 text-church-orange" />
+                      <span>Facebook Profile</span>
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

@@ -1,21 +1,15 @@
 import { Eye, EyeOff, Loader2, Lock, LogOut, User } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "@/shared/navigation";
 import { toast } from "sonner";
-import { Layout } from "@/shared/components/layout/Layout";
-import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
+import { profileService } from "@/domains/auth/api/profile.api";
 import { useAuth } from "@/domains/auth/hooks/useAuth";
 import { useProfileUpdater } from "@/domains/auth/hooks/useProfileUpdater";
-import { profileService } from "@/domains/auth/api/profile.api";
+import { Layout } from "@/shared/components/layout/Layout";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 
 export default function Profile() {
   const { user, signOut } = useAuth();
@@ -23,33 +17,18 @@ export default function Profile() {
   const { updateProfile, updatePassword, updatingProfile, updatingPassword } =
     useProfileUpdater(user?.id);
 
-  // Profile State
   const [fullName, setFullName] = useState("");
   const [loadingProfile, setLoadingProfile] = useState(false);
 
-  // Password State
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  useEffect(() => {
-    if (!user) {
-      navigate("/auth");
-      return;
-    }
-    getProfile();
-  }, [user, navigate]);
-
-  const getProfile = async () => {
-    if (!user?.id) {
-      return;
-    }
-
+  const loadProfile = useCallback(async (userId: string) => {
     try {
       setLoadingProfile(true);
-      const data = await profileService.getProfile(user.id);
-
+      const data = await profileService.getProfile(userId);
       if (data.full_name) {
         setFullName(data.full_name);
       }
@@ -58,14 +37,22 @@ export default function Profile() {
     } finally {
       setLoadingProfile(false);
     }
-  };
+  }, []);
 
-  const handleUpdateProfile = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+    void loadProfile(user.id);
+  }, [user, navigate, loadProfile]);
+
+  const handleUpdateProfile = async (e: FormEvent) => {
     e.preventDefault();
     await updateProfile(fullName);
   };
 
-  const handleUpdatePassword = async (e: React.FormEvent) => {
+  const handleUpdatePassword = async (e: FormEvent) => {
     e.preventDefault();
     await updatePassword(newPassword, confirmPassword, () => {
       setNewPassword("");
@@ -83,42 +70,58 @@ export default function Profile() {
     }
   };
 
-  if (loadingProfile) {
-    return (
-      <Layout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      </Layout>
-    );
-  }
-
   return (
     <Layout>
-      <section className="section-padding min-h-[80vh] bg-muted/30">
-        <div className="container mx-auto px-4 py-8">
-          <h1 className="mb-8 text-center font-bold font-display text-3xl">
+      <section className="border-border/70 border-b bg-church-cream py-12 md:py-16">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+            Member Area
+          </p>
+          <h1 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
             Account Settings
           </h1>
+          <p className="mt-2 text-muted-foreground text-sm md:text-base">
+            Manage your profile details, password, and active session.
+          </p>
+        </div>
+      </section>
 
-          <div className="mx-auto grid max-w-2xl gap-8">
-            {/* Profile Information Card */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <User className="h-5 w-5 text-primary" />
-                  <CardTitle>Profile Information</CardTitle>
+      <section className="bg-white py-12 md:py-16">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          {loadingProfile ? (
+            <div className="space-y-6">
+              <Skeleton className="h-64 w-full rounded-lg" />
+              <Skeleton className="h-64 w-full rounded-lg" />
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {/* Profile Information */}
+              <div className="rounded-lg border border-border/80 bg-white p-7">
+                <div className="mb-6 flex items-start justify-between gap-4 border-border/60 border-b pb-4">
+                  <div>
+                    <h2 className="font-bold font-display text-church-navy text-xl">
+                      Profile Information
+                    </h2>
+                    <p className="mt-1 text-muted-foreground text-sm">
+                      Update your personal information.
+                    </p>
+                  </div>
+                  <User
+                    aria-hidden="true"
+                    className="h-5 w-5 text-church-orange"
+                  />
                 </div>
-                <CardDescription>
-                  Update your personal information.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form className="space-y-4" onSubmit={handleUpdateProfile}>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+
+                <form className="space-y-5" onSubmit={handleUpdateProfile}>
+                  <div className="space-y-1.5">
+                    <Label
+                      className="font-medium text-church-navy text-sm"
+                      htmlFor="email"
+                    >
+                      Email
+                    </Label>
                     <Input
-                      className="bg-muted"
+                      className="bg-muted/60"
                       disabled
                       id="email"
                       value={user?.email || ""}
@@ -127,8 +130,14 @@ export default function Profile() {
                       Email cannot be changed.
                     </p>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name</Label>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      className="font-medium text-church-navy text-sm"
+                      htmlFor="fullName"
+                    >
+                      Full Name
+                    </Label>
                     <Input
                       id="fullName"
                       onChange={(e) => setFullName(e.target.value)}
@@ -136,31 +145,45 @@ export default function Profile() {
                       value={fullName}
                     />
                   </div>
-                  <Button disabled={updatingProfile} type="submit">
+
+                  <Button
+                    className="h-10 rounded-md bg-church-navy px-6 font-medium text-white shadow-none hover:bg-church-navy/90"
+                    disabled={updatingProfile}
+                    type="submit"
+                  >
                     {updatingProfile && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                     )}
-                    Update Profile
+                    <span>Update Profile</span>
                   </Button>
                 </form>
-              </CardContent>
-            </Card>
+              </div>
 
-            {/* Password Update Card */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Lock className="h-5 w-5 text-primary" />
-                  <CardTitle>Security</CardTitle>
+              {/* Password Update */}
+              <div className="rounded-lg border border-border/80 bg-white p-7">
+                <div className="mb-6 flex items-start justify-between gap-4 border-border/60 border-b pb-4">
+                  <div>
+                    <h2 className="font-bold font-display text-church-navy text-xl">
+                      Security
+                    </h2>
+                    <p className="mt-1 text-muted-foreground text-sm">
+                      Update your password to keep your account secure.
+                    </p>
+                  </div>
+                  <Lock
+                    aria-hidden="true"
+                    className="h-5 w-5 text-church-orange"
+                  />
                 </div>
-                <CardDescription>
-                  Update your password to keep your account secure.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form className="space-y-4" onSubmit={handleUpdatePassword}>
-                  <div className="space-y-2">
-                    <Label htmlFor="newPassword">New Password</Label>
+
+                <form className="space-y-5" onSubmit={handleUpdatePassword}>
+                  <div className="space-y-1.5">
+                    <Label
+                      className="font-medium text-church-navy text-sm"
+                      htmlFor="newPassword"
+                    >
+                      New Password
+                    </Label>
                     <div className="relative">
                       <Input
                         className="pr-10"
@@ -172,6 +195,11 @@ export default function Profile() {
                         value={newPassword}
                       />
                       <button
+                        aria-label={
+                          showNewPassword
+                            ? "Hide new password"
+                            : "Show new password"
+                        }
                         className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setShowNewPassword(!showNewPassword)}
                         type="button"
@@ -184,8 +212,12 @@ export default function Profile() {
                       </button>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">
+
+                  <div className="space-y-1.5">
+                    <Label
+                      className="font-medium text-church-navy text-sm"
+                      htmlFor="confirmPassword"
+                    >
                       Confirm New Password
                     </Label>
                     <div className="relative">
@@ -199,6 +231,11 @@ export default function Profile() {
                         value={confirmPassword}
                       />
                       <button
+                        aria-label={
+                          showConfirmPassword
+                            ? "Hide confirm password"
+                            : "Show confirm password"
+                        }
                         className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() =>
                           setShowConfirmPassword(!showConfirmPassword)
@@ -213,42 +250,42 @@ export default function Profile() {
                       </button>
                     </div>
                   </div>
+
                   <Button
+                    className="h-10 rounded-md border-border px-6 font-medium hover:bg-church-cream"
                     disabled={updatingPassword}
                     type="submit"
                     variant="outline"
                   >
                     {updatingPassword && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                     )}
-                    Update Password
+                    <span>Update Password</span>
                   </Button>
                 </form>
-              </CardContent>
-            </Card>
-            {/* Account Actions Card */}
-            <Card className="border-destructive/20">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <LogOut className="h-5 w-5 text-destructive" />
-                  <CardTitle className="text-destructive">
+              </div>
+
+              {/* Account Actions */}
+              <div className="flex flex-col justify-between gap-4 rounded-lg border border-destructive/25 bg-destructive/5 p-7 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="font-bold font-display text-destructive text-xl">
                     Account Actions
-                  </CardTitle>
+                  </h2>
+                  <p className="mt-1 text-muted-foreground text-sm">
+                    Sign out of your current session on this device.
+                  </p>
                 </div>
-                <CardDescription>Manage your account session.</CardDescription>
-              </CardHeader>
-              <CardContent>
                 <Button
-                  className="w-full sm:w-auto"
+                  className="h-10 shrink-0 rounded-md"
                   onClick={handleSignOut}
                   variant="destructive"
                 >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign Out
+                  <LogOut className="h-4 w-4" />
+                  <span>Sign Out</span>
                 </Button>
-              </CardContent>
-            </Card>
-          </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </Layout>

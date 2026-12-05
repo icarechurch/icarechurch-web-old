@@ -105,8 +105,8 @@
     "type-is": {
       "content-type": "2.0.0"
     },
-    "glob": "14.0.2",
-    "minimatch": "11.0.9",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
     "qs": "6.17.1",
     "systeminformation": "5.33.30",
     "strip-ansi@7.2.0": {

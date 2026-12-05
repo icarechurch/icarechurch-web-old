@@ -1,8 +1,16 @@
 import { format } from "date-fns";
 import { Calendar, Clock, MapPin } from "lucide-react";
-import { Layout } from "@/shared/components/layout/Layout";
-import { Card, CardContent } from "@/shared/components/ui/card";
+import { Link } from "@/shared/navigation";
 import { useEvents } from "@/domains/events/hooks/useEvents";
+import { Layout } from "@/shared/components/layout/Layout";
+import { Button } from "@/shared/components/ui/button";
+import { Skeleton } from "@/shared/components/ui/skeleton";
+
+const LOADING_CARD_KEYS = [
+  "event-skeleton-1",
+  "event-skeleton-2",
+  "event-skeleton-3",
+];
 
 export default function EventsPage() {
   const { data: events, isLoading } = useEvents();
@@ -11,129 +19,206 @@ export default function EventsPage() {
   return (
     <Layout>
       {/* Hero */}
-      <section className="hero-gradient py-20" id="hero">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="mb-4 font-bold font-display text-4xl md:text-[3.15rem]">
-            Upcoming <span className="text-gradient">Events</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            Stay connected with what's happening in our church community. Join
-            us for special services, fellowship events, and opportunities to
-            grow together.
-          </p>
+      <section
+        className="border-border/70 border-b bg-church-cream py-16 md:py-24"
+        id="hero"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+              Calendar
+            </p>
+            <h1 className="mb-5 font-bold font-display text-4xl text-church-navy leading-tight tracking-tight md:text-5xl lg:text-6xl">
+              Upcoming <span className="text-church-orange">Events</span>
+            </h1>
+            <p className="max-w-2xl text-base text-muted-foreground leading-relaxed md:text-lg">
+              Stay connected with what&apos;s happening in our church community.
+              Join us for special services, fellowship events, and opportunities
+              to grow together.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-border/70 border-t pt-5 text-sm">
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#events-list"
+              >
+                Upcoming Events
+              </a>
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#newsletter"
+              >
+                Stay Updated
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Events List */}
-      <section className="section-padding" id="events-list">
-        <div className="container mx-auto px-4">
+      <section className="bg-white py-20 md:py-24" id="events-list">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-4 border-border/80 border-b pb-8 md:flex-row md:items-end">
+            <div>
+              <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                Schedule
+              </p>
+              <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                What&apos;s Coming Up
+              </h2>
+            </div>
+            <p className="max-w-md text-muted-foreground text-sm leading-relaxed md:text-base">
+              Mark your calendar for upcoming gatherings, outreach days, and
+              special church events.
+            </p>
+          </div>
+
           {isLoading ? (
-            <div className="flex min-h-[400px] items-center justify-center">
-              <div className="text-center">
-                <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-                <p className="text-muted-foreground">Loading events...</p>
-              </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {LOADING_CARD_KEYS.map((key) => (
+                <div
+                  className="overflow-hidden rounded-lg border border-border/80 bg-white"
+                  key={key}
+                >
+                  <Skeleton className="aspect-[16/10] w-full rounded-none" />
+                  <div className="space-y-3 p-6">
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-full" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : upcomingEvents && upcomingEvents.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {upcomingEvents.map((event) => (
-                <Card
-                  className="group overflow-hidden border-none shadow-md transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
-                  key={event.id}
-                >
-                  {/* Event Image with Date Badge */}
-                  <div className="relative">
-                    {event.image_url ? (
-                      <div className="aspect-video w-full overflow-hidden">
+              {upcomingEvents.map((event) => {
+                const parsedDate = new Date(event.event_date);
+
+                return (
+                  <div
+                    className="flex h-full flex-col overflow-hidden rounded-lg border border-border/80 bg-white transition-colors duration-200 hover:border-church-navy/35"
+                    key={event.id}
+                  >
+                    {/* Event Image */}
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-church-cream">
+                      {event.image_url ? (
                         <img
-                          src={event.image_url}
                           alt={event.title}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                          src={event.image_url}
                         />
-                      </div>
-                    ) : (
-                      <div className="aspect-video w-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center">
-                        <Calendar className="h-16 w-16 text-primary/20" />
-                      </div>
-                    )}
-
-                    {/* Floating Date Badge */}
-                    <div className="absolute top-4 left-4 flex h-16 w-16 flex-col items-center justify-center rounded-xl bg-background/95 shadow-lg backdrop-blur-sm">
-                      <span className="font-bold text-2xl leading-none text-primary">
-                        {format(new Date(event.event_date), "d")}
-                      </span>
-                      <span className="text-xs uppercase leading-none text-muted-foreground mt-1">
-                        {format(new Date(event.event_date), "MMM")}
-                      </span>
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center">
+                          <Calendar
+                            aria-hidden="true"
+                            className="h-10 w-10 text-church-navy/35"
+                            strokeWidth={1.5}
+                          />
+                        </div>
+                      )}
                     </div>
-                  </div>
 
-                  {/* Event Details */}
-                  <CardContent className="space-y-4 p-6">
-                    <div>
-                      <h3 className="font-bold font-sans text-xl leading-tight line-clamp-2 mb-3">
-                        {event.title}
-                      </h3>
-
-                      <div className="space-y-2 text-muted-foreground text-sm">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4 flex-shrink-0" />
-                          <span className="line-clamp-1">
-                            {format(new Date(event.event_date), "EEEE, MMM d, yyyy")}
+                    {/* Event Details */}
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <div className="mb-4 flex items-baseline justify-between gap-2 border-border/60 border-b pb-3">
+                          <span className="font-bold font-display text-church-orange text-lg">
+                            {format(parsedDate, "MMM d")}
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            {format(parsedDate, "EEEE, yyyy")}
                           </span>
                         </div>
 
-                        {event.event_time && (
-                          <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 flex-shrink-0" />
-                            <span className="line-clamp-1">{event.event_time}</span>
-                          </div>
-                        )}
+                        <h3 className="mb-2.5 line-clamp-2 font-display font-semibold text-church-navy text-xl leading-snug">
+                          {event.title}
+                        </h3>
 
-                        {event.location && (
-                          <div className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 flex-shrink-0" />
-                            <span className="line-clamp-1">{event.location}</span>
-                          </div>
+                        {event.description && (
+                          <p className="line-clamp-3 text-muted-foreground text-sm leading-relaxed">
+                            {event.description}
+                          </p>
                         )}
                       </div>
-                    </div>
 
-                    {event.description && (
-                      <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
-                        {event.description}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
+                      {(event.event_time || event.location) && (
+                        <div className="mt-5 space-y-1.5 border-border/60 border-t pt-4 text-muted-foreground text-xs">
+                          {event.event_time && (
+                            <div className="flex items-center gap-2">
+                              <Clock
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5 shrink-0 text-church-orange"
+                              />
+                              <span className="line-clamp-1">
+                                {event.event_time}
+                              </span>
+                            </div>
+                          )}
+                          {event.location && (
+                            <div className="flex items-center gap-2">
+                              <MapPin
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5 shrink-0 text-church-orange"
+                              />
+                              <span className="line-clamp-1">
+                                {event.location}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           ) : (
-            <div className="flex min-h-[400px] items-center justify-center">
-              <div className="text-center space-y-4 max-w-md mx-auto px-4">
-                <div className="inline-flex rounded-full bg-secondary/50 p-6">
-                  <Calendar className="h-12 w-12 text-muted-foreground/50" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-lg mb-2">No Upcoming Events</h3>
-                  <p className="text-muted-foreground text-sm">
-                    There are no events scheduled at this time. Check back soon for exciting upcoming events!
-                  </p>
-                </div>
+            <div className="mx-auto max-w-md py-16 text-center">
+              <div className="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-lg border border-border/70 bg-church-cream">
+                <Calendar className="h-7 w-7 text-church-navy/60" />
               </div>
+              <h3 className="mb-2 font-display font-semibold text-2xl text-church-navy">
+                No Upcoming Events
+              </h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                There are no events scheduled at this time. Check back soon for
+                exciting upcoming events!
+              </p>
             </div>
           )}
         </div>
       </section>
 
-      {/* Newsletter CTA */}
-      <section className="section-padding bg-secondary/30" id="newsletter">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-4 font-bold font-display text-3xl">Stay Updated</h2>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            Subscribe to our newsletter to receive updates about upcoming
-            events, special services, and church news.
-          </p>
+      {/* Stay Updated CTA */}
+      <section className="bg-white pb-16 md:pb-20" id="newsletter">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 rounded-lg bg-church-navy p-8 text-white md:flex-row md:items-center md:p-12">
+            <div className="max-w-xl">
+              <h2 className="font-bold font-display text-2xl tracking-tight md:text-3xl">
+                Stay Updated
+              </h2>
+              <p className="mt-2 text-sm text-white/80 leading-relaxed md:text-base">
+                Have questions about an upcoming gathering or want to stay in
+                the loop with our church family? Reach out or join us online.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                asChild
+                className="h-11 rounded-md bg-church-orange px-6 font-medium text-white shadow-none hover:bg-church-orange-dark"
+              >
+                <Link to="/contact">Connect With Us</Link>
+              </Button>
+              <Button
+                asChild
+                className="h-11 rounded-md border-white/35 bg-white/5 px-6 font-medium text-white shadow-none hover:bg-white hover:text-church-navy"
+                variant="outline"
+              >
+                <Link to="/sermons">Watch Online</Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
     </Layout>

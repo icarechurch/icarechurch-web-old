@@ -5,7 +5,7 @@ const FACEBOOK_PAGE_URL = "https://www.facebook.com/icarefellowship";
 
 const ChannelLink = () => (
   <a
-    className="text-church-orange hover:underline"
+    className="font-medium text-church-gold underline-offset-4 hover:underline"
     href={YOUTUBE_CHANNEL_URL}
     rel="noopener noreferrer"
     target="_blank"
@@ -21,10 +21,12 @@ export function YouTubeLivestream() {
     return (
       <div
         aria-live="polite"
-        className="flex aspect-video items-center justify-center bg-black"
+        className="flex aspect-video items-center justify-center bg-church-navy px-6 text-center"
         role="status"
       >
-        <span className="text-white">Checking for a live stream...</span>
+        <span className="text-sm text-white/85">
+          Checking for a live stream...
+        </span>
       </div>
     );
   }
@@ -52,23 +54,25 @@ export function YouTubeLivestream() {
   return (
     <div
       aria-live="polite"
-      className="flex aspect-video flex-col items-center justify-center gap-3 bg-black px-6 text-center"
+      className="flex aspect-video flex-col items-center justify-center gap-3 bg-church-navy px-6 text-center"
       role="status"
     >
-      <p className="text-white">
+      <p className="font-display text-lg text-white md:text-xl">
         {isError
           ? "Live stream status is temporarily unavailable."
           : "We are not live right now."}
       </p>
-      <ChannelLink />
-      <a
-        className="text-church-orange hover:underline"
-        href={FACEBOOK_PAGE_URL}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        Visit our Facebook page
-      </a>
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
+        <ChannelLink />
+        <a
+          className="font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
+          href={FACEBOOK_PAGE_URL}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Visit our Facebook page
+        </a>
+      </div>
     </div>
   );
 }

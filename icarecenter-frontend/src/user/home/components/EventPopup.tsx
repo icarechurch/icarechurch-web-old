@@ -85,49 +85,63 @@ export function EventPopup() {
           </div>
         ) : (
           <>
-            <div className="-mx-6 -mt-6 flex h-40 items-center justify-center rounded-t-lg border-b bg-secondary/30 text-muted-foreground">
+            <div className="-mx-6 -mt-6 flex h-36 items-center justify-center border-border/70 border-b bg-church-cream text-muted-foreground">
               <div className="flex items-center gap-2 text-sm">
-                <ImageIcon className="h-4 w-4" />
-                No cover image available
+                <ImageIcon className="h-4 w-4 text-church-navy/60" />
+                <span>Upcoming Event</span>
               </div>
             </div>
 
             <DialogHeader>
-              <div className="mb-2">
-                <Badge variant="secondary">Church Event</Badge>
+              <div className="mb-1.5">
+                <Badge
+                  className="rounded-sm bg-church-cream font-medium text-church-navy"
+                  variant="secondary"
+                >
+                  Church Event
+                </Badge>
               </div>
-              <DialogTitle className="font-display text-2xl">
+              <DialogTitle className="font-display text-2xl text-church-navy">
                 {selectedEvent.title}
               </DialogTitle>
             </DialogHeader>
 
             <div className="space-y-3 text-muted-foreground text-sm">
-              <p className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 shrink-0" />
+              <p className="flex items-center gap-2.5">
+                <Calendar className="h-4 w-4 shrink-0 text-church-orange" />
                 {format(new Date(selectedEvent.event_date), "EEEE, MMMM d, yyyy")}
               </p>
               {selectedEvent.event_time && (
-                <p className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 shrink-0" />
+                <p className="flex items-center gap-2.5">
+                  <Clock className="h-4 w-4 shrink-0 text-church-orange" />
                   {selectedEvent.event_time}
                 </p>
               )}
               {selectedEvent.location && (
-                <p className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 shrink-0" />
+                <p className="flex items-center gap-2.5">
+                  <MapPin className="h-4 w-4 shrink-0 text-church-orange" />
                   {selectedEvent.location}
                 </p>
               )}
               {selectedEvent.description && (
-                <p className="pt-1 leading-relaxed">{selectedEvent.description}</p>
+                <p className="border-border/60 border-t pt-3 leading-relaxed">
+                  {selectedEvent.description}
+                </p>
               )}
             </div>
 
             <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-end">
-              <Button onClick={() => handleOpenChange(false)} variant="outline">
+              <Button
+                className="rounded-md"
+                onClick={() => handleOpenChange(false)}
+                variant="outline"
+              >
                 Close
               </Button>
-              <Button asChild>
+              <Button
+                asChild
+                className="rounded-md bg-church-navy text-white hover:bg-church-navy/90"
+              >
                 <Link
                   onClick={() => handleOpenChange(false)}
                   to="/events"
