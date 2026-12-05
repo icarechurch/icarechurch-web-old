@@ -6,82 +6,77 @@ interface AppLoadingScreenProps {
   onComplete?: () => void;
 }
 
-export function AppLoadingScreen({
-  isVisible,
-  onComplete,
-}: AppLoadingScreenProps) {
+export function AppLoadingScreen({ isVisible }: AppLoadingScreenProps) {
   const [currentVerse, setCurrentVerse] = useState(BIBLE_VERSES[0]);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (isVisible) {
-      // Set initial random verse
-      const randomIndex = Math.floor(Math.random() * BIBLE_VERSES.length);
-      setCurrentVerse(BIBLE_VERSES[randomIndex]);
-
-      // Progress bar animation
-      const progressInterval = setInterval(() => {
-        setProgress((prev) => {
-          if (prev >= 100) {
-            clearInterval(progressInterval);
-            return 100;
-          }
-          return prev + 2;
-        });
-      }, 50);
-
-      // Change verse every 3 seconds
-      const verseInterval = setInterval(() => {
-        const randomIndex = Math.floor(Math.random() * BIBLE_VERSES.length);
-        setCurrentVerse(BIBLE_VERSES[randomIndex]);
-      }, 3000);
-
-      return () => {
-        clearInterval(progressInterval);
-        clearInterval(verseInterval);
-      };
+    if (!isVisible) {
+      return;
     }
+
+    const randomIndex = Math.floor(Math.random() * BIBLE_VERSES.length);
+    setCurrentVerse(BIBLE_VERSES[randomIndex]);
+
+    const progressInterval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(progressInterval);
+          return 100;
+        }
+        return prev + 2;
+      });
+    }, 50);
+
+    const verseInterval = setInterval(() => {
+      const nextIndex = Math.floor(Math.random() * BIBLE_VERSES.length);
+      setCurrentVerse(BIBLE_VERSES[nextIndex]);
+    }, 3000);
+
+    return () => {
+      clearInterval(progressInterval);
+      clearInterval(verseInterval);
+    };
   }, [isVisible]);
 
-  if (!isVisible) return null;
+  if (!isVisible) {
+    return null;
+  }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white">
-      {/* Cross Icon */}
-      <div className="mb-8">
-        <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-church-orange">
-          <svg
-            className="text-white"
-            fill="none"
-            height="32"
-            viewBox="0 0 24 24"
-            width="32"
-          >
-            <path
-              d="M12 2L12 22M2 12L22 12"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth="3"
-            />
-          </svg>
-        </div>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white px-6">
+      <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-lg bg-church-navy">
+        <svg
+          aria-hidden="true"
+          className="text-church-gold"
+          fill="none"
+          height="26"
+          viewBox="0 0 24 24"
+          width="26"
+        >
+          <path
+            d="M12 2L12 22M2 12L22 12"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="2.5"
+          />
+        </svg>
       </div>
 
-      {/* Loading Text */}
-      <div className="mb-6">
-        <h2 className="font-medium text-gray-800 text-xl">Loading.</h2>
-      </div>
+      <h2 className="mb-5 font-display font-semibold text-church-navy text-xl">
+        Loading.
+      </h2>
 
-      {/* Bible Verse */}
-      <div className="mb-8 max-w-lg px-6 text-center">
-        <p className="text-gray-600 text-sm italic leading-relaxed">
-          {currentVerse.verse}
+      <div className="mb-8 max-w-md text-center">
+        <p className="font-display text-base text-foreground/80 italic leading-relaxed">
+          &ldquo;{currentVerse.verse}&rdquo;
         </p>
-        <p className="mt-2 text-gray-500 text-xs">- {currentVerse.reference}</p>
+        <p className="mt-2 font-medium text-church-orange text-xs uppercase tracking-[0.12em]">
+          {currentVerse.reference}
+        </p>
       </div>
 
-      {/* Progress Bar */}
-      <div className="h-1 w-80 overflow-hidden rounded-full bg-gray-200">
+      <div className="h-1 w-64 overflow-hidden rounded-full bg-border sm:w-80">
         <div
           className="h-full bg-church-orange transition-all duration-100 ease-out"
           style={{ width: `${progress}%` }}
