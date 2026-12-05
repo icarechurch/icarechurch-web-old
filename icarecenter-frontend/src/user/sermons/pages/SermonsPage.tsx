@@ -4,77 +4,97 @@ import { YouTubeLivestream } from "@/user/sermons/components/YouTubeLivestream";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
+import { Card } from "@/shared/components/ui/card";
 import { useSermons } from "@/domains/sermons/hooks/useSermons";
 
 const Sermons = () => {
   const { data: sermons, isLoading } = useSermons();
 
-  if (isLoading) {
-    return (
-      <Layout>
-        <div className="container mx-auto px-4 py-20">
-          <div className="text-center">Loading sermons...</div>
-        </div>
-      </Layout>
-    );
-  }
-
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="bg-background py-20" id="hero">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="mb-4 font-bold font-display text-4xl md:text-[3.75rem]">
-            <span className="text-foreground">Sermons & </span>
-            <span className="text-church-orange">Messages</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-            Listen to God's Word as we dive deep into Scripture and discover how
-            it applies to our daily lives
-          </p>
+      <section
+        className="border-border/70 border-b bg-church-cream py-16 md:py-24"
+        id="hero"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="mb-3 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+              Watch &amp; Listen
+            </p>
+            <h1 className="mb-5 font-bold font-display text-4xl text-church-navy leading-tight tracking-tight md:text-5xl lg:text-6xl">
+              Sermons &amp;{" "}
+              <span className="text-church-orange">Messages</span>
+            </h1>
+            <p className="max-w-2xl text-base text-muted-foreground leading-relaxed md:text-lg">
+              Listen to God&apos;s Word as we dive deep into Scripture and
+              discover how it applies to our daily lives.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-border/70 border-t pt-5 text-sm">
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#livestream"
+              >
+                Watch Live
+              </a>
+              <a
+                className="font-medium text-foreground/80 transition-colors hover:text-church-orange"
+                href="#sermons-list"
+              >
+                Latest Sermons
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* YouTube Livestream Section */}
-      <section className="bg-muted/30 py-12" id="livestream">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-8 text-center">
-              <h2 className="mb-3 font-bold font-display text-3xl">
-                <span className="text-foreground">Watch </span>
-                <span className="text-church-orange">Live</span>
-              </h2>
-              <p className="text-muted-foreground">
-                Join us live on YouTube for our services and special events
+      <section
+        className="border-border/60 border-b bg-white py-16 md:py-20"
+        id="livestream"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 border-border/80 border-b pb-6 md:flex-row md:items-end">
+            <div>
+              <p className="mb-2 font-semibold text-church-orange text-xs uppercase tracking-[0.14em]">
+                Livestream
               </p>
+              <h2 className="font-bold font-display text-3xl text-church-navy tracking-tight md:text-4xl">
+                Watch <span className="text-church-orange">Live</span>
+              </h2>
             </div>
-
-            <Card className="overflow-hidden">
-              <CardContent className="bg-black p-0">
-                <YouTubeLivestream />
-              </CardContent>
-            </Card>
-
-            <p className="mt-4 text-center text-muted-foreground text-sm">
-              Can't see the live stream?{" "}
-              <a
-                className="text-church-orange hover:underline"
-                href="https://www.youtube.com/@ICareCenter-media"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Visit our YouTube channel
-              </a>
+            <p className="text-muted-foreground text-sm md:text-base">
+              Join us live on YouTube for our services and special events.
             </p>
           </div>
+
+          <div className="overflow-hidden rounded-lg border border-border/80 bg-church-navy">
+            <YouTubeLivestream />
+          </div>
+
+          <p className="mt-4 text-muted-foreground text-sm">
+            Can&apos;t see the live stream?{" "}
+            <a
+              className="font-medium text-church-orange underline-offset-4 hover:underline"
+              href="https://www.youtube.com/@ICareCenter-media"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Visit our YouTube channel
+            </a>
+          </p>
         </div>
       </section>
 
       {/* Sermons Section */}
       <section className="bg-background py-20" id="sermons-list">
         <div className="container mx-auto px-4">
-          {sermons && sermons.length > 0 ? (
+          {isLoading ? (
+            <div className="py-12 text-center text-muted-foreground">
+              Loading sermons...
+            </div>
+          ) : sermons && sermons.length > 0 ? (
             <div className="mx-auto grid max-w-4xl gap-8">
               {sermons.map((sermon) => (
                 <Card
