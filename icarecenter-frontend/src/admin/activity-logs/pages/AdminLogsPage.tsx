@@ -2,15 +2,35 @@ import { format } from "date-fns";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import {
+  Activity,
   CalendarDays,
   Download,
   FileText,
   Filter,
+  ListChecks,
   RefreshCw,
   Trash2,
   X,
 } from "lucide-react";
-import { useState, useCallback } from "react";
+import { useCallback, useState } from "react";
+import {
+  DATE_PRESETS,
+  formatActionType,
+  ITEMS_PER_PAGE,
+} from "@/admin/activity-logs/logging.constants";
+import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
+import { AdminStatCard } from "@/admin/components/AdminStatCard";
+import {
+  type LogFilters,
+  logActivity,
+  useClearLogs,
+  useLogActionTypes,
+  useLogSummary,
+  useLogs,
+} from "@/domains/activity-logs/hooks/useActivityLogs";
+import { LOG_ACTION_TYPES } from "@/domains/activity-logs/model/logging.types";
+import { useIsMobile } from "@/shared/hooks/use-mobile";
+import { useToast } from "@/shared/hooks/use-toast";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,6 +42,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/shared/components/ui/alert-dialog";
+import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Calendar as CalendarComponent } from "@/shared/components/ui/calendar";
 import {
@@ -51,25 +72,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import { useToast } from "@/shared/hooks/use-toast";
-import { useIsMobile } from "@/shared/hooks/use-mobile";
-import {
-  useLogs,
-  useClearLogs,
-  useLogActionTypes,
-  useLogSummary,
-  logActivity,
-  type LogFilters,
-} from "@/domains/activity-logs/hooks/useActivityLogs";
-import { LOG_ACTION_TYPES } from "@/domains/activity-logs/model/logging.types";
-import {
-  DATE_PRESETS,
-  ITEMS_PER_PAGE,
-  formatActionType,
-} from "@/admin/activity-logs/logging.constants";
 
 export function AdminLogsPage() {
-  // filters state
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const [filters, setFilters] = useState<LogFilters>({
@@ -81,7 +85,6 @@ export function AdminLogsPage() {
     to: Date | undefined;
   }>({ from: undefined, to: undefined });
 
-  // importing logs data and actions from custom hooks
   const { data: logsData, isLoading, refetch } = useLogs(filters);
   const { data: actionTypes } = useLogActionTypes();
   const { data: summary } = useLogSummary();
@@ -92,7 +95,6 @@ export function AdminLogsPage() {
   const totalPages = Math.ceil(totalCount / ITEMS_PER_PAGE);
   const currentPage = Math.floor((filters.offset || 0) / ITEMS_PER_PAGE) + 1;
 
-  // Apply date filter
   const handleDateRangeChange = useCallback(
     (from: Date | undefined, to: Date | undefined) => {
       setDateRange({ from, to });
@@ -106,7 +108,6 @@ export function AdminLogsPage() {
     []
   );
 
-  // Apply preset date range
   const applyDatePreset = useCallback(
     (preset: (typeof DATE_PRESETS)[number]) => {
       const { start, end } = preset.getValue();
@@ -115,7 +116,6 @@ export function AdminLogsPage() {
     [handleDateRangeChange]
   );
 
-  // Clear date filter
   const clearDateFilter = useCallback(() => {
     setDateRange({ from: undefined, to: undefined });
     setFilters((prev) => ({
@@ -126,7 +126,6 @@ export function AdminLogsPage() {
     }));
   }, []);
 
-  // Apply action type filter
   const handleActionTypeChange = useCallback((value: string) => {
     setFilters((prev) => ({
       ...prev,
@@ -135,7 +134,6 @@ export function AdminLogsPage() {
     }));
   }, []);
 
-  // Pagination
   const goToPage = useCallback((page: number) => {
     setFilters((prev) => ({
       ...prev,
@@ -143,7 +141,6 @@ export function AdminLogsPage() {
     }));
   }, []);
 
-  // Export to PDF
   const exportToPDF = useCallback(async () => {
     try {
       const doc = new jsPDF();
@@ -151,24 +148,17 @@ export function AdminLogsPage() {
       const pageHeight = doc.internal.pageSize.getHeight();
       let yPosition = 15;
 
-      // Load and add logo
       try {
         const logoResponse = await fetch("/icc logo no bg.png");
         const logoBlob = await logoResponse.blob();
         const logoUrl = URL.createObjectURL(logoBlob);
         const img = new Image();
-        img.onload = () => {
-          // Logo will be added, but we'll set it up in canvas conversion
-        };
         img.src = logoUrl;
-
-        // Add logo image to PDF
         doc.addImage(logoUrl, "PNG", 14, yPosition, 20, 20);
       } catch {
-        // If logo fails to load, continue without it
+        // Continue without logo if unavailable
       }
 
-      // Header section with church info
       doc.setFont("helvetica", "bold");
       doc.setFontSize(16);
       doc.text("I Care Center", 40, yPosition + 5);
@@ -184,12 +174,10 @@ export function AdminLogsPage() {
 
       yPosition += 35;
 
-      // Divider line
       doc.setDrawColor(41, 128, 185);
       doc.line(14, yPosition, pageWidth - 14, yPosition);
       yPosition += 8;
 
-      // Report metadata
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(0, 0, 0);
@@ -200,7 +188,10 @@ export function AdminLogsPage() {
 
       const metadataText = [
         { label: "Date Range:", value: dateInfo },
-        { label: "Generated:", value: format(new Date(), "MMM dd, yyyy HH:mm") },
+        {
+          label: "Generated:",
+          value: format(new Date(), "MMM dd, yyyy HH:mm"),
+        },
         { label: "Total Records:", value: totalCount.toString() },
       ];
 
@@ -214,7 +205,6 @@ export function AdminLogsPage() {
 
       yPosition += 4;
 
-      // Table
       autoTable(doc, {
         startY: yPosition,
         head: [["Date/Time", "Action", "Description", "User", "Entity"]],
@@ -240,17 +230,13 @@ export function AdminLogsPage() {
           fillColor: [245, 245, 245],
         },
         margin: { left: 14, right: 14 },
-        didDrawPage(data: any) {
-          // Add footer
+        didDrawPage(data) {
           const footerY = pageHeight - 10;
           doc.setFontSize(8);
           doc.setTextColor(150, 150, 150);
-          doc.text(
-            `Page ${data.pageCount}`,
-            pageWidth / 2,
-            footerY,
-            { align: "center" }
-          );
+          doc.text(`Page ${data.pageNumber}`, pageWidth / 2, footerY, {
+            align: "center",
+          });
           doc.text(
             "I Care Center - The Refuge Church",
             pageWidth / 2,
@@ -260,10 +246,8 @@ export function AdminLogsPage() {
         },
       });
 
-      // Save
       doc.save(`activity-logs-${format(new Date(), "yyyy-MM-dd")}.pdf`);
 
-      // Log the export action
       await logActivity(LOG_ACTION_TYPES.EXPORT_LOGS, {
         description: `Exported ${totalCount} logs to PDF`,
         metadata: { totalCount, filters },
@@ -282,11 +266,9 @@ export function AdminLogsPage() {
     }
   }, [logs, dateRange, totalCount, filters, toast]);
 
-  // Clear all logs
   const handleClearLogs = useCallback(async () => {
     const success = await clearLogs();
     if (success) {
-      // Log the clear action before clearing (this log will also be deleted)
       await logActivity(LOG_ACTION_TYPES.CLEAR_LOGS, {
         description: `Cleared ${totalCount} logs`,
         metadata: { totalCount },
@@ -307,117 +289,113 @@ export function AdminLogsPage() {
   }, [clearLogs, totalCount, toast, refetch]);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-bold text-2xl">Activity Logs</h2>
-          <p className="text-muted-foreground">
-            View and manage all application activity
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:flex">
-          <Button onClick={() => refetch()} size="sm" variant="outline">
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Refresh
-          </Button>
-          <Button
-            disabled={logs.length === 0}
-            onClick={exportToPDF}
-            size="sm"
-            variant="outline"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Export PDF
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                disabled={totalCount === 0 || isClearing}
-                size="sm"
-                variant="destructive"
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Clear All
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Clear All Logs?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete all{" "}
-                  <strong>{totalCount}</strong> activity logs from the database.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  onClick={handleClearLogs}
+    <div className="space-y-6 pb-6">
+      <AdminPageHeader
+        actions={
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <Button
+              className="flex-1 sm:flex-initial"
+              onClick={() => refetch()}
+              size="sm"
+              variant="outline"
+            >
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Refresh
+            </Button>
+            <Button
+              className="flex-1 sm:flex-initial"
+              disabled={logs.length === 0}
+              onClick={exportToPDF}
+              size="sm"
+              variant="outline"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Export PDF
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  className="flex-1 sm:flex-initial"
+                  disabled={totalCount === 0 || isClearing}
+                  size="sm"
+                  variant="destructive"
                 >
-                  Yes, Clear All Logs
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </div>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Clear All
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-xl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Clear All Logs?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete
+                    all <strong>{totalCount}</strong> activity logs from the
+                    database.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={handleClearLogs}
+                  >
+                    Yes, Clear All Logs
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        }
+        badge={`${totalCount} records`}
+        description="Audit staff actions, content updates, and system activity across the site."
+        icon={FileText}
+        title="Activity Logs"
+      />
 
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">Total Logs</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="font-bold text-2xl">{summary?.total || 0}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">Action Types</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="font-bold text-2xl">
-              {Object.keys(summary?.byActionType || {}).length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="font-medium text-sm">
-              Showing Records
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="font-bold text-2xl">
-              {logs.length} of {totalCount}
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        <AdminStatCard
+          icon={FileText}
+          title="Total Logs"
+          tone="primary"
+          value={summary?.total || 0}
+        />
+        <AdminStatCard
+          icon={Activity}
+          title="Action Types"
+          tone="sky"
+          value={Object.keys(summary?.byActionType || {}).length}
+        />
+        <AdminStatCard
+          icon={ListChecks}
+          title="Showing Records"
+          tone="emerald"
+          value={`${logs.length} of ${totalCount}`}
+        />
       </div>
 
       {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Filter className="h-5 w-5" />
+      <Card className="border-border/70 shadow-xs">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-base sm:text-lg">
+            <Filter className="h-4 w-4 text-primary" />
             Filters
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-4">
-            {/* Date Range Picker */}
-            <div className="flex flex-col gap-2">
-              <label className="font-medium text-sm">Date Range</label>
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+            <div className="flex flex-col gap-1.5">
+              <label className="font-medium text-xs sm:text-sm">
+                Date Range
+              </label>
               <div className="flex items-center gap-2">
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
-                      className="w-full md:w-[240px] justify-start text-left font-normal"
+                      className="w-full justify-start text-left font-normal sm:w-[250px]"
                       variant="outline"
                     >
-                      <CalendarDays className="mr-2 h-4 w-4" />
+                      <CalendarDays className="mr-2 h-4 w-4 text-muted-foreground" />
                       {dateRange.from ? (
                         dateRange.to ? (
                           <>
@@ -434,7 +412,7 @@ export function AdminLogsPage() {
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-auto p-0">
                     <div className="flex flex-col md:flex-row">
-                      <div className="border-b md:border-r p-2">
+                      <div className="border-b p-2 md:border-r md:border-b-0">
                         <div className="space-y-1">
                           {DATE_PRESETS.map((preset) => (
                             <Button
@@ -462,21 +440,27 @@ export function AdminLogsPage() {
                   </PopoverContent>
                 </Popover>
                 {(dateRange.from || dateRange.to) && (
-                  <Button onClick={clearDateFilter} size="icon" variant="ghost">
+                  <Button
+                    aria-label="Clear date range"
+                    onClick={clearDateFilter}
+                    size="icon"
+                    variant="ghost"
+                  >
                     <X className="h-4 w-4" />
                   </Button>
                 )}
               </div>
             </div>
 
-            {/* Action Type Filter */}
-            <div className="flex flex-col gap-2">
-              <label className="font-medium text-sm">Action Type</label>
+            <div className="flex flex-col gap-1.5">
+              <label className="font-medium text-xs sm:text-sm">
+                Action Type
+              </label>
               <Select
                 onValueChange={handleActionTypeChange}
                 value={filters.actionType || "all"}
               >
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger className="w-full sm:w-[220px]">
                   <SelectValue placeholder="All Actions" />
                 </SelectTrigger>
                 <SelectContent>
@@ -494,28 +478,28 @@ export function AdminLogsPage() {
       </Card>
 
       {/* Logs Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <FileText className="h-5 w-5" />
-            Activity Log
+      <Card className="border-border/70 shadow-xs">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 font-display text-base sm:text-lg">
+            <FileText className="h-4 w-4 text-primary" />
+            Activity Feed
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs sm:text-sm">
             Showing {logs.length} of {totalCount} records
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex items-center justify-center py-8">
-              <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+            <div className="flex items-center justify-center py-10">
+              <RefreshCw className="h-6 w-6 animate-spin text-primary" />
             </div>
           ) : logs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <FileText className="mb-2 h-12 w-12 text-muted-foreground" />
-              <p className="text-muted-foreground">No logs found</p>
-              <p className="text-muted-foreground text-sm">
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <FileText className="mb-3 h-10 w-10 text-muted-foreground/60" />
+              <p className="font-medium text-foreground">No logs found</p>
+              <p className="mt-1 text-muted-foreground text-xs sm:text-sm">
                 Activity will appear here as users interact with the
-                application
+                application.
               </p>
             </div>
           ) : (
@@ -535,28 +519,30 @@ export function AdminLogsPage() {
                   <TableBody>
                     {logs.map((log) => (
                       <TableRow key={log.id}>
-                        <TableCell className="whitespace-nowrap">
-                          {format(new Date(log.created_at), "MMM dd, yyyy HH:mm")}
-                        </TableCell>
-                        <TableCell>
-                          <span className="rounded bg-primary/10 px-2 py-1 font-medium text-primary text-xs">
-                            {formatActionType(log.action_type)}
-                          </span>
-                        </TableCell>
-                        <TableCell className="max-w-[200px] truncate">
-                          {log.action_description || "-"}
-                        </TableCell>
-                        <TableCell>{log.user_email || "System"}</TableCell>
-                        <TableCell>
-                          {log.entity_type ? (
-                            <span className="text-muted-foreground text-sm">
-                              {log.entity_type}
-                            </span>
-                          ) : (
-                            "-"
+                        <TableCell className="whitespace-nowrap text-muted-foreground text-xs tabular-nums">
+                          {format(
+                            new Date(log.created_at),
+                            "MMM dd, yyyy HH:mm"
                           )}
                         </TableCell>
+                        <TableCell>
+                          <Badge
+                            className="rounded-full border-primary/20 bg-primary/10 font-medium text-primary text-xs"
+                            variant="outline"
+                          >
+                            {formatActionType(log.action_type)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="max-w-[220px] truncate text-sm">
+                          {log.action_description || "-"}
+                        </TableCell>
                         <TableCell className="text-muted-foreground text-sm">
+                          {log.user_email || "System"}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-sm">
+                          {log.entity_type || "-"}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-xs">
                           {log.page_path || "-"}
                         </TableCell>
                       </TableRow>
@@ -566,30 +552,40 @@ export function AdminLogsPage() {
               </div>
 
               {/* Mobile View */}
-              <div className="md:hidden space-y-4">
+              <div className="space-y-3 md:hidden">
                 {logs.map((log) => (
-                  <div key={log.id} className="rounded-lg border p-4 space-y-3 shadow-sm bg-card text-card-foreground">
-                    <div className="flex items-center justify-between">
-                      <span className="rounded bg-primary/10 px-2 py-1 font-medium text-primary text-xs">
+                  <div
+                    className="space-y-2.5 rounded-xl border border-border/70 bg-muted/20 p-3.5 text-card-foreground"
+                    key={log.id}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge
+                        className="rounded-full border-primary/20 bg-primary/10 font-medium text-primary text-xs"
+                        variant="outline"
+                      >
                         {formatActionType(log.action_type)}
-                      </span>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {format(new Date(log.created_at), "MMM dd HH:mm")}
+                      </Badge>
+                      <span className="whitespace-nowrap text-[11px] text-muted-foreground tabular-nums">
+                        {format(new Date(log.created_at), "MMM dd, HH:mm")}
                       </span>
                     </div>
                     <div>
-                      <p className="text-sm font-medium">{log.action_description || "-"}</p>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="font-medium text-sm">
+                        {log.action_description || "-"}
+                      </p>
+                      <p className="mt-0.5 text-muted-foreground text-xs">
                         By: {log.user_email || "System"}
                       </p>
                     </div>
                     {(log.entity_type || log.page_path) && (
-                      <div className="pt-2 border-t flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mt-2">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 border-border/60 border-t pt-2 text-[11px] text-muted-foreground">
                         {log.entity_type && (
                           <span>Entity: {log.entity_type}</span>
                         )}
                         {log.page_path && (
-                          <span className="truncate max-w-full">Path: {log.page_path}</span>
+                          <span className="max-w-full truncate">
+                            Path: {log.page_path}
+                          </span>
                         )}
                       </div>
                     )}
@@ -599,8 +595,8 @@ export function AdminLogsPage() {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-muted-foreground text-sm">
+                <div className="mt-4 flex items-center justify-between border-border/60 border-t pt-4">
+                  <p className="text-muted-foreground text-xs sm:text-sm">
                     Page {currentPage} of {totalPages}
                   </p>
                   <div className="flex gap-2">

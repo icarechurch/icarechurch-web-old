@@ -21,10 +21,10 @@ describe("Dashboard sidebar layout", () => {
       expect(moderatorPage, "moderator page source").to.exist;
       expect(sidebar, "sidebar source").to.exist;
       expect(adminLayout.source).to.include(
-        'const sidebarStyle = { "--sidebar-width": "24rem" }',
+        'const sidebarStyle = { "--sidebar-width": "17rem" }',
       );
       expect(moderatorPage.source).to.include(
-        'style={{ "--sidebar-width": "24rem" }',
+        'const sidebarStyle = { "--sidebar-width": "17rem" }',
       );
       expect(sidebar.source).to.include("w-[var(--sidebar-width)]");
       expect(sidebar.source).not.to.include("w-[--sidebar-width]");
