@@ -23,9 +23,18 @@ export async function invokeFunction<T>(
     throw error;
   }
 
-  if (!data || !("data" in data)) {
+  const payload: unknown = data;
+  if (!payload || typeof payload !== "object") {
     throw new Error("Invalid Edge Function response");
   }
 
-  return data.data;
+  if (!("data" in payload)) {
+    if (!("error" in payload) && Object.keys(payload).length === 0) {
+      return null as T;
+    }
+
+    throw new Error("Invalid Edge Function response");
+  }
+
+  return (payload as FunctionResponse<T>).data;
 }
