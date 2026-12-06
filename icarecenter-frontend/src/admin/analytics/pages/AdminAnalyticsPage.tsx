@@ -1,10 +1,12 @@
 import { format } from "date-fns";
 import {
+  Activity,
+  BarChart3,
   BookOpen,
   Calendar,
   CalendarDays,
   CalendarX,
-  CheckCircle,
+  CheckCircle2,
   Clock,
   ExternalLink,
   Eye,
@@ -14,13 +16,13 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   Legend,
-  Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -28,6 +30,16 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  createPieChartData,
+  formatChartData,
+  formatPagePath,
+  formatReferrerHost,
+} from "@/admin/analytics/analytics.constants";
+import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
+import { AdminStatCard } from "@/admin/components/AdminStatCard";
+import { DashboardSkeleton } from "@/admin/components/DashboardSkeleton";
+import { useAnalyticsOverview } from "@/domains/analytics/hooks/useAnalytics";
 import { Badge } from "@/shared/components/ui/badge";
 import {
   Card,
@@ -36,6 +48,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
+import { Progress } from "@/shared/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -43,14 +56,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import { useAnalyticsOverview } from "@/domains/analytics/hooks/useAnalytics";
 import {
-  CHART_COLORS,
-  createPieChartData,
-  formatChartData,
-  formatPagePath,
-} from "@/admin/analytics/analytics.constants";
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/shared/components/ui/tabs";
 
 export function AdminAnalyticsPage() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -62,318 +73,348 @@ export function AdminAnalyticsPage() {
   const contentAnalytics = overview?.contentAnalytics;
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <div className="h-8 w-8 animate-spin rounded-full border-primary border-b-2" />
-      </div>
-    );
+    return <DashboardSkeleton cards={4} rows={2} />;
   }
 
   const chartData = formatChartData(dailyVisits || [], format);
   const pieChartData = createPieChartData(pagePopularity);
+  const totalPieVisits = pieChartData.reduce(
+    (sum, item) => sum + item.value,
+    0
+  );
+
+  const totalEvents = contentAnalytics?.total_events || 0;
+  const doneEvents = contentAnalytics?.done_events || 0;
+  const postponedEvents = contentAnalytics?.postponed_events || 0;
+  const completionRate =
+    totalEvents > 0 ? Math.round((doneEvents / totalEvents) * 100) : 0;
 
   return (
     <div className="max-w-full space-y-6 overflow-x-hidden pb-6">
-      <div>
-        <h2 className="break-words font-bold font-display text-xl md:text-2xl">
-          Website Analytics
-        </h2>
-        <p className="text-muted-foreground text-sm md:text-base">
-          Track your website performance and visitor insights
-        </p>
+      <AdminPageHeader
+        actions={
+          <Badge
+            className="gap-1.5 rounded-full border-primary/20 bg-background px-3 py-1 font-medium text-xs shadow-2xs"
+            variant="outline"
+          >
+            <Activity className="h-3.5 w-3.5 text-primary" />
+            Last 30 Days
+          </Badge>
+        }
+        description="Track church website reach, visitor trends, and ministry content health."
+        icon={BarChart3}
+        title="Overview & Analytics"
+      />
+
+      {/* Primary Visitor Metrics */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <AdminStatCard
+          icon={Eye}
+          subtitle="All-time page views"
+          title="Total Visits"
+          tone="primary"
+          value={summary?.total_visits?.toLocaleString() || "0"}
+        />
+        <AdminStatCard
+          icon={Users}
+          subtitle="Individual visitors tracked"
+          title="Unique Visitors"
+          tone="sky"
+          value={summary?.unique_visitors?.toLocaleString() || "0"}
+        />
+        <AdminStatCard
+          icon={Globe}
+          subtitle="Distinct routes visited"
+          title="Pages Tracked"
+          tone="amber"
+          value={summary?.total_pages || "0"}
+        />
+        <AdminStatCard
+          icon={TrendingUp}
+          subtitle="Daily visits (30d avg)"
+          title="Daily Average"
+          tone="emerald"
+          value={Math.round(Number(summary?.avg_daily_visits) || 0)}
+        />
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-medium text-xs md:text-sm">
-              Total Visits
-            </CardTitle>
-            <Eye className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="break-all font-bold text-lg md:text-2xl">
-              {summary?.total_visits?.toLocaleString() || "0"}
-            </div>
-            <p className="line-clamp-2 text-muted-foreground text-xs">
-              All time visits to your website
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-medium text-xs md:text-sm">
-              Unique Visitors
-            </CardTitle>
-            <Users className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="break-all font-bold text-lg md:text-2xl">
-              {summary?.unique_visitors?.toLocaleString() || "0"}
-            </div>
-            <p className="line-clamp-2 text-muted-foreground text-xs">
-              Individual visitors tracked
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-medium text-xs md:text-sm">
-              Pages Tracked
-            </CardTitle>
-            <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="break-all font-bold text-lg md:text-2xl">
-              {summary?.total_pages || "0"}
-            </div>
-            <p className="line-clamp-2 text-muted-foreground text-xs">
-              Different pages visited
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="font-medium text-xs md:text-sm">
-              Daily Average
-            </CardTitle>
-            <TrendingUp className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="break-all font-bold text-lg md:text-2xl">
-              {Math.round(Number(summary?.avg_daily_visits) || 0)}
-            </div>
-            <p className="line-clamp-2 text-muted-foreground text-xs">
-              Average visits per day (30d)
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Content Analytics Cards */}
-      <div>
-        <h3 className="mb-3 font-display font-semibold text-base md:mb-4 md:text-lg">
-          Content Overview
-        </h3>
-        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="font-medium text-xs md:text-sm">
-                Total Ministries
-              </CardTitle>
-              <BookOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="break-all font-bold text-lg md:text-2xl">
-                {contentAnalytics?.total_ministries?.toLocaleString() || "0"}
-              </div>
-              <p className="line-clamp-2 text-muted-foreground text-xs">
-                Active ministries in your church
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="font-medium text-xs md:text-sm">
-                Total Events
-              </CardTitle>
-              <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="break-all font-bold text-lg md:text-2xl">
-                {contentAnalytics?.total_events?.toLocaleString() || "0"}
-              </div>
-              <p className="line-clamp-2 text-muted-foreground text-xs">
-                All events (past and upcoming)
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="font-medium text-xs md:text-sm">
-                Scheduled Events
-              </CardTitle>
-              <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="break-all font-bold text-lg md:text-2xl">
-                {contentAnalytics?.scheduled_events?.toLocaleString() || "0"}
-              </div>
-              <p className="line-clamp-2 text-muted-foreground text-xs">
-                Events ready to happen
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="font-medium text-xs md:text-sm">
-                Completed Events
-              </CardTitle>
-              <CheckCircle className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="break-all font-bold text-lg md:text-2xl">
-                {contentAnalytics?.done_events?.toLocaleString() || "0"}
-              </div>
-              <p className="line-clamp-2 text-muted-foreground text-xs">
-                Successfully completed events
-              </p>
-            </CardContent>
-          </Card>
+      {/* Ministry & Event Content Pulse */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display font-semibold text-base text-foreground sm:text-lg">
+            Ministry & Event Pulse
+          </h3>
+          <span className="text-muted-foreground text-xs">
+            Live database totals
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <AdminStatCard
+            icon={BookOpen}
+            subtitle="Active church ministries"
+            title="Ministries"
+            tone="primary"
+            value={contentAnalytics?.total_ministries?.toLocaleString() || "0"}
+          />
+          <AdminStatCard
+            icon={Calendar}
+            subtitle="All recorded events"
+            title="Total Events"
+            tone="sky"
+            value={totalEvents.toLocaleString()}
+          />
+          <AdminStatCard
+            icon={CalendarDays}
+            subtitle="Upcoming on calendar"
+            title="Scheduled"
+            tone="amber"
+            value={contentAnalytics?.scheduled_events?.toLocaleString() || "0"}
+          />
+          <AdminStatCard
+            icon={CheckCircle2}
+            subtitle="Successfully completed"
+            title="Completed"
+            tone="emerald"
+            value={doneEvents.toLocaleString()}
+          />
         </div>
       </div>
 
-      {/* Charts and Data */}
+      {/* Charts & Breakdown Tabs */}
       <Tabs
         className="space-y-4"
         onValueChange={setActiveTab}
         value={activeTab}
       >
         <div className="w-full">
-          {/* Mobile View - Dropdown */}
-          <div className="mb-4 w-full min-[1100px]:hidden">
+          {/* Mobile Selector */}
+          <div className="w-full md:hidden">
             <Select onValueChange={setActiveTab} value={activeTab}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select view" />
+              <SelectTrigger className="w-full bg-card">
+                <SelectValue placeholder="Select analytics view" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="overview">Overview</SelectItem>
-                <SelectItem value="pages">Page Analytics</SelectItem>
-                <SelectItem value="content">Content Analytics</SelectItem>
-                <SelectItem value="recent">Recent Activity</SelectItem>
+                <SelectItem value="overview">Traffic & Distribution</SelectItem>
+                <SelectItem value="pages">Page Performance</SelectItem>
+                <SelectItem value="content">Event Status</SelectItem>
+                <SelectItem value="recent">Recent Visits</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          {/* Desktop View - Tabs */}
-          <div className="-mx-2 hidden overflow-x-auto px-2 min-[1100px]:block">
-            <TabsList className="inline-flex w-full md:w-auto">
-              <TabsTrigger className="text-xs md:text-sm" value="overview">
-                Overview
+          {/* Desktop Tabs */}
+          <div className="hidden md:block">
+            <TabsList className="inline-flex h-10 rounded-xl border border-border/70 bg-card p-1 shadow-2xs">
+              <TabsTrigger className="rounded-lg text-sm" value="overview">
+                Traffic & Distribution
               </TabsTrigger>
-              <TabsTrigger className="text-xs md:text-sm" value="pages">
-                Page Analytics
+              <TabsTrigger className="rounded-lg text-sm" value="pages">
+                Page Performance
               </TabsTrigger>
-              <TabsTrigger className="text-xs md:text-sm" value="content">
-                Content Analytics
+              <TabsTrigger className="rounded-lg text-sm" value="content">
+                Event Status
               </TabsTrigger>
-              <TabsTrigger className="text-xs md:text-sm" value="recent">
-                Recent Activity
+              <TabsTrigger className="rounded-lg text-sm" value="recent">
+                Recent Visits
               </TabsTrigger>
             </TabsList>
           </div>
         </div>
 
         <TabsContent value="overview">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card className="overflow-hidden">
-              <CardHeader>
-                <CardTitle className="text-base md:text-lg">
-                  Daily Visits (Last 30 Days)
+          <div className="grid gap-4 lg:grid-cols-5">
+            <Card className="overflow-hidden border-border/70 shadow-xs lg:col-span-3">
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-base sm:text-lg">
+                  Daily Website Visits (30 Days)
                 </CardTitle>
-                <CardDescription className="text-xs md:text-sm">
-                  Track your website traffic over time
+                <CardDescription className="text-xs sm:text-sm">
+                  Total views compared with unique church site visitors
                 </CardDescription>
               </CardHeader>
               <CardContent className="overflow-hidden pt-2">
                 <div className="w-full">
-                  <ResponsiveContainer height={250} width="100%">
-                    <LineChart
+                  <ResponsiveContainer height={270} width="100%">
+                    <AreaChart
                       data={chartData}
-                      margin={{ left: -20, right: 10, top: 5, bottom: 5 }}
+                      margin={{ left: -16, right: 10, top: 8, bottom: 5 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <defs>
+                        <linearGradient
+                          id="adminVisitsFill"
+                          x1="0"
+                          x2="0"
+                          y1="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#6C45A1"
+                            stopOpacity={0.32}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#6C45A1"
+                            stopOpacity={0.02}
+                          />
+                        </linearGradient>
+                        <linearGradient
+                          id="adminUniqueFill"
+                          x1="0"
+                          x2="0"
+                          y1="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#10B981"
+                            stopOpacity={0.28}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#10B981"
+                            stopOpacity={0.02}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid
+                        stroke="hsl(var(--border))"
+                        strokeDasharray="3 3"
+                        vertical={false}
+                      />
                       <XAxis
-                        angle={-45}
+                        angle={-35}
+                        axisLine={false}
                         dataKey="date"
-                        height={50}
+                        height={48}
                         interval="preserveStartEnd"
                         textAnchor="end"
-                        tick={{ fontSize: 9 }}
+                        tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                        tickLine={false}
                       />
-                      <YAxis tick={{ fontSize: 9 }} width={40} />
-                      <Tooltip />
+                      <YAxis
+                        axisLine={false}
+                        tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                        tickLine={false}
+                        width={40}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: "0.75rem",
+                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "hsl(var(--popover))",
+                          fontSize: "12px",
+                        }}
+                      />
                       <Legend
-                        iconSize={8}
-                        wrapperStyle={{ fontSize: "10px" }}
+                        iconSize={10}
+                        wrapperStyle={{ fontSize: "12px" }}
                       />
-                      <Line
+                      <Area
                         dataKey="total_visits"
-                        dot={false}
+                        fill="url(#adminVisitsFill)"
                         name="Total Visits"
-                        stroke="#8884d8"
-                        strokeWidth={2}
+                        stroke="#6C45A1"
+                        strokeWidth={2.2}
                         type="monotone"
                       />
-                      <Line
+                      <Area
                         dataKey="unique_visitors"
-                        dot={false}
+                        fill="url(#adminUniqueFill)"
                         name="Unique Visitors"
-                        stroke="#82ca9d"
+                        stroke="#10B981"
                         strokeWidth={2}
                         type="monotone"
                       />
-                    </LineChart>
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="overflow-hidden">
-              <CardHeader>
-                <CardTitle className="text-base md:text-lg">
-                  Page Distribution
+            <Card className="overflow-hidden border-border/70 shadow-xs lg:col-span-2">
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-base sm:text-lg">
+                  Top Page Share
                 </CardTitle>
-                <CardDescription className="text-xs md:text-sm">
-                  Most visited pages on your website
+                <CardDescription className="text-xs sm:text-sm">
+                  Where visitors spend time on your site
                 </CardDescription>
               </CardHeader>
-              <CardContent className="overflow-hidden pt-2">
+              <CardContent className="pt-2">
                 <div className="w-full">
-                  <ResponsiveContainer height={250} width="100%">
+                  <ResponsiveContainer height={190} width="100%">
                     <PieChart>
                       <Pie
                         cx="50%"
                         cy="50%"
                         data={pieChartData}
                         dataKey="value"
-                        fill="#8884d8"
-                        label={false}
-                        labelLine={false}
-                        outerRadius={80}
+                        innerRadius={48}
+                        outerRadius={78}
+                        paddingAngle={3}
                       >
-                        {pieChartData.map((entry, index) => (
-                          <Cell fill={entry.color} key={`cell-${index}`} />
+                        {pieChartData.map((entry) => (
+                          <Cell fill={entry.color} key={entry.name} />
                         ))}
                       </Pie>
-                      <Tooltip />
-                      <Legend
-                        iconSize={8}
-                        wrapperStyle={{ fontSize: "10px" }}
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: "0.75rem",
+                          border: "1px solid hsl(var(--border))",
+                          backgroundColor: "hsl(var(--popover))",
+                          fontSize: "12px",
+                        }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
+                </div>
+
+                <div className="mt-2 space-y-1.5">
+                  {pieChartData.map((entry) => {
+                    const share =
+                      totalPieVisits > 0
+                        ? Math.round((entry.value / totalPieVisits) * 100)
+                        : 0;
+                    return (
+                      <div
+                        className="flex items-center justify-between text-xs"
+                        key={entry.name}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: entry.color }}
+                          />
+                          <span className="truncate font-medium text-foreground">
+                            {entry.name}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-muted-foreground tabular-nums">
+                          {entry.value.toLocaleString()} ({share}%)
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {pieChartData.length === 0 && (
+                    <p className="py-4 text-center text-muted-foreground text-xs">
+                      No page traffic recorded yet.
+                    </p>
+                  )}
                 </div>
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
-        <TabsContent value="pages">
-          <Card className="overflow-hidden">
+        <TabsContent className="space-y-4" value="pages">
+          <Card className="overflow-hidden border-border/70 shadow-xs">
             <CardHeader>
-              <CardTitle className="text-base md:text-lg">
+              <CardTitle className="font-display text-base sm:text-lg">
                 Page Performance (Last 30 Days)
               </CardTitle>
-              <CardDescription className="text-xs md:text-sm">
-                Detailed breakdown of visits per page
+              <CardDescription className="text-xs sm:text-sm">
+                Detailed breakdown of total views and unique visitors per route
               </CardDescription>
             </CardHeader>
             <CardContent className="overflow-hidden">
@@ -381,38 +422,60 @@ export function AdminAnalyticsPage() {
                 <ResponsiveContainer height={300} width="100%">
                   <BarChart
                     data={pagePopularity?.slice(0, 8) || []}
-                    margin={{ left: -20, right: 10, top: 5, bottom: 5 }}
+                    margin={{ left: -16, right: 10, top: 8, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid
+                      stroke="hsl(var(--border))"
+                      strokeDasharray="3 3"
+                      vertical={false}
+                    />
                     <XAxis
-                      angle={-45}
+                      angle={-35}
+                      axisLine={false}
                       dataKey="page_path"
-                      height={70}
+                      height={65}
                       interval={0}
                       textAnchor="end"
-                      tick={{ fontSize: 9 }}
+                      tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
                       tickFormatter={formatPagePath}
+                      tickLine={false}
                     />
-                    <YAxis tick={{ fontSize: 9 }} width={40} />
+                    <YAxis
+                      axisLine={false}
+                      tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                      tickLine={false}
+                      width={40}
+                    />
                     <Tooltip
+                      contentStyle={{
+                        borderRadius: "0.75rem",
+                        border: "1px solid hsl(var(--border))",
+                        backgroundColor: "hsl(var(--popover))",
+                        fontSize: "12px",
+                      }}
                       formatter={(value: number, name: string) => [
                         value.toLocaleString(),
                         name === "total_visits"
                           ? "Total Visits"
                           : "Unique Visitors",
                       ]}
-                      labelFormatter={(label) => formatPagePath(label)}
+                      labelFormatter={(label) => formatPagePath(String(label))}
                     />
-                    <Legend iconSize={8} wrapperStyle={{ fontSize: "10px" }} />
+                    <Legend
+                      iconSize={10}
+                      wrapperStyle={{ fontSize: "12px" }}
+                    />
                     <Bar
                       dataKey="total_visits"
-                      fill="#8884d8"
+                      fill="#6C45A1"
                       name="Total Visits"
+                      radius={[4, 4, 0, 0]}
                     />
                     <Bar
                       dataKey="unique_visitors"
-                      fill="#82ca9d"
+                      fill="#10B981"
                       name="Unique Visitors"
+                      radius={[4, 4, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -420,43 +483,56 @@ export function AdminAnalyticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="mt-4">
+          <Card className="border-border/70 shadow-xs">
             <CardHeader>
-              <CardTitle className="text-base md:text-lg">
-                Top Pages Summary
+              <CardTitle className="font-display text-base sm:text-lg">
+                Top Pages Leaderboard
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
                 {pagePopularity?.slice(0, 10).map((page, index) => (
                   <div
-                    className="flex flex-col gap-2 rounded border p-2 sm:flex-row sm:items-center sm:justify-between md:p-3"
+                    className="flex flex-col gap-2 rounded-xl border border-border/70 bg-muted/20 p-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                     key={page.page_path}
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Badge
-                        className="flex h-6 w-6 shrink-0 items-center justify-center text-xs md:h-6 md:w-8"
+                        className="flex h-6 w-7 shrink-0 items-center justify-center rounded-md border-primary/20 bg-primary/10 font-semibold text-primary text-xs tabular-nums"
                         variant="outline"
                       >
                         {index + 1}
                       </Badge>
-                      <span className="truncate font-medium text-sm md:text-base">
-                        {formatPagePath(page.page_path)}
-                      </span>
-                      <span className="hidden truncate text-muted-foreground text-xs md:inline md:text-sm">
-                        ({page.page_path})
-                      </span>
+                      <div className="min-w-0">
+                        <span className="block truncate font-medium text-sm">
+                          {formatPagePath(page.page_path)}
+                        </span>
+                        <span className="block truncate text-muted-foreground text-xs">
+                          {page.page_path}
+                        </span>
+                      </div>
                     </div>
-                    <div className="ml-8 flex shrink-0 gap-3 text-xs sm:ml-0 md:gap-4 md:text-sm">
+                    <div className="ml-10 flex shrink-0 gap-4 text-xs tabular-nums sm:ml-0 sm:text-sm">
                       <span>
-                        <strong>{page.total_visits}</strong> visits
+                        <strong className="text-foreground">
+                          {page.total_visits.toLocaleString()}
+                        </strong>{" "}
+                        <span className="text-muted-foreground">visits</span>
                       </span>
                       <span>
-                        <strong>{page.unique_visitors}</strong> unique
+                        <strong className="text-foreground">
+                          {page.unique_visitors.toLocaleString()}
+                        </strong>{" "}
+                        <span className="text-muted-foreground">unique</span>
                       </span>
                     </div>
                   </div>
                 ))}
+                {(!pagePopularity || pagePopularity.length === 0) && (
+                  <p className="py-8 text-center text-muted-foreground text-sm">
+                    No page analytics data available yet.
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -464,143 +540,135 @@ export function AdminAnalyticsPage() {
 
         <TabsContent value="content">
           <div className="grid gap-4 md:grid-cols-2">
-            <Card>
+            <Card className="border-border/70 shadow-xs">
               <CardHeader>
-                <CardTitle className="text-base md:text-lg">
-                  Content Overview
+                <CardTitle className="font-display text-base sm:text-lg">
+                  Church Content Summary
                 </CardTitle>
-                <CardDescription className="text-xs md:text-sm">
-                  Summary of your church's content
+                <CardDescription className="text-xs sm:text-sm">
+                  Published ministries and calendar totals
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pt-2">
-                <div className="space-y-3 md:space-y-4">
-                  <div className="flex items-center justify-between rounded border bg-muted/20 p-3 md:p-4">
-                    <div className="flex min-w-0 items-center gap-2 md:gap-3">
-                      <BookOpen className="h-4 w-4 shrink-0 text-primary md:h-5 md:w-5" />
-                      <div className="min-w-0">
-                        <div className="font-medium text-sm md:text-base">
-                          Ministries
-                        </div>
-                        <div className="text-muted-foreground text-xs md:text-sm">
-                          Active church ministries
-                        </div>
-                      </div>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/20 p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <BookOpen className="h-5 w-5" />
                     </div>
-                    <div className="shrink-0 font-bold text-xl md:text-2xl">
-                      {contentAnalytics?.total_ministries || 0}
+                    <div className="min-w-0">
+                      <div className="font-medium text-sm sm:text-base">
+                        Active Ministries
+                      </div>
+                      <div className="text-muted-foreground text-xs">
+                        Church ministries & outreaches
+                      </div>
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-between rounded border bg-muted/20 p-3 md:p-4">
-                    <div className="flex min-w-0 items-center gap-2 md:gap-3">
-                      <Calendar className="h-4 w-4 shrink-0 text-primary md:h-5 md:w-5" />
-                      <div className="min-w-0">
-                        <div className="font-medium text-sm md:text-base">
-                          Total Events
-                        </div>
-                        <div className="text-muted-foreground text-xs md:text-sm">
-                          All events created
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shrink-0 font-bold text-xl md:text-2xl">
-                      {contentAnalytics?.total_events || 0}
-                    </div>
+                  <div className="shrink-0 font-bold text-2xl tabular-nums">
+                    {contentAnalytics?.total_ministries || 0}
                   </div>
                 </div>
+
+                <div className="flex items-center justify-between rounded-xl border border-border/70 bg-muted/20 p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600">
+                      <Calendar className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-medium text-sm sm:text-base">
+                        Total Events
+                      </div>
+                      <div className="text-muted-foreground text-xs">
+                        Scheduled, postponed & completed
+                      </div>
+                    </div>
+                  </div>
+                  <div className="shrink-0 font-bold text-2xl tabular-nums">
+                    {totalEvents}
+                  </div>
+                </div>
+
+                {totalEvents > 0 && (
+                  <div className="space-y-2 rounded-xl border border-border/70 bg-background p-4">
+                    <div className="flex items-center justify-between text-xs sm:text-sm">
+                      <span className="font-medium text-foreground">
+                        Event Completion Progress
+                      </span>
+                      <span className="font-semibold text-primary tabular-nums">
+                        {completionRate}%
+                      </span>
+                    </div>
+                    <Progress className="h-2" value={completionRate} />
+                    {postponedEvents > 0 && (
+                      <p className="text-muted-foreground text-xs">
+                        {Math.round((postponedEvents / totalEvents) * 100)}% of
+                        events are currently postponed.
+                      </p>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-border/70 shadow-xs">
               <CardHeader>
-                <CardTitle className="text-base md:text-lg">
+                <CardTitle className="font-display text-base sm:text-lg">
                   Event Status Breakdown
                 </CardTitle>
-                <CardDescription className="text-xs md:text-sm">
-                  Current status of all events
+                <CardDescription className="text-xs sm:text-sm">
+                  Current status distribution across church events
                 </CardDescription>
               </CardHeader>
-              <CardContent className="pt-2">
-                <div className="space-y-3 md:space-y-4">
-                  <div className="flex items-center justify-between rounded border border-blue-200 bg-blue-50 p-3 md:p-4">
-                    <div className="flex min-w-0 items-center gap-2 md:gap-3">
-                      <CalendarDays className="h-4 w-4 shrink-0 text-blue-600 md:h-5 md:w-5" />
-                      <div className="min-w-0">
-                        <div className="font-medium text-blue-800 text-sm md:text-base">
-                          Scheduled Events
-                        </div>
-                        <div className="text-blue-600 text-xs md:text-sm">
-                          Ready to happen as planned
-                        </div>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between rounded-xl border border-sky-200/80 bg-sky-50/70 p-4 dark:border-sky-900 dark:bg-sky-950/30">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <CalendarDays className="h-5 w-5 shrink-0 text-sky-600" />
+                    <div className="min-w-0">
+                      <div className="font-medium text-sky-950 text-sm dark:text-sky-100">
+                        Scheduled Events
                       </div>
-                    </div>
-                    <div className="shrink-0 font-bold text-blue-800 text-xl md:text-2xl">
-                      {contentAnalytics?.scheduled_events || 0}
+                      <div className="text-sky-700 text-xs dark:text-sky-300">
+                        Ready to happen as planned
+                      </div>
                     </div>
                   </div>
+                  <div className="shrink-0 font-bold text-2xl text-sky-900 tabular-nums dark:text-sky-100">
+                    {contentAnalytics?.scheduled_events || 0}
+                  </div>
+                </div>
 
-                  <div className="flex items-center justify-between rounded border border-yellow-200 bg-yellow-50 p-3 md:p-4">
-                    <div className="flex min-w-0 items-center gap-2 md:gap-3">
-                      <CalendarX className="h-4 w-4 shrink-0 text-yellow-600 md:h-5 md:w-5" />
-                      <div className="min-w-0">
-                        <div className="font-medium text-sm text-yellow-800 md:text-base">
-                          Postponed Events
-                        </div>
-                        <div className="text-xs text-yellow-600 md:text-sm">
-                          Events that have been delayed
-                        </div>
+                <div className="flex items-center justify-between rounded-xl border border-amber-200/80 bg-amber-50/70 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <CalendarX className="h-5 w-5 shrink-0 text-amber-600" />
+                    <div className="min-w-0">
+                      <div className="font-medium text-amber-950 text-sm dark:text-amber-100">
+                        Postponed Events
                       </div>
-                    </div>
-                    <div className="shrink-0 font-bold text-xl text-yellow-800 md:text-2xl">
-                      {contentAnalytics?.postponed_events || 0}
+                      <div className="text-amber-700 text-xs dark:text-amber-300">
+                        Rescheduled or paused
+                      </div>
                     </div>
                   </div>
+                  <div className="shrink-0 font-bold text-2xl text-amber-900 tabular-nums dark:text-amber-100">
+                    {postponedEvents}
+                  </div>
+                </div>
 
-                  <div className="flex items-center justify-between rounded border border-green-200 bg-green-50 p-3 md:p-4">
-                    <div className="flex min-w-0 items-center gap-2 md:gap-3">
-                      <CheckCircle className="h-4 w-4 shrink-0 text-green-600 md:h-5 md:w-5" />
-                      <div className="min-w-0">
-                        <div className="font-medium text-green-800 text-sm md:text-base">
-                          Completed Events
-                        </div>
-                        <div className="text-green-600 text-xs md:text-sm">
-                          Successfully finished events
-                        </div>
+                <div className="flex items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                    <div className="min-w-0">
+                      <div className="font-medium text-emerald-950 text-sm dark:text-emerald-100">
+                        Completed Events
                       </div>
-                    </div>
-                    <div className="shrink-0 font-bold text-green-800 text-xl md:text-2xl">
-                      {contentAnalytics?.done_events || 0}
+                      <div className="text-emerald-700 text-xs dark:text-emerald-300">
+                        Successfully finished
+                      </div>
                     </div>
                   </div>
-
-                  {contentAnalytics?.total_events &&
-                    contentAnalytics.total_events > 0 && (
-                      <div className="mt-3 rounded border border-gray-200 bg-gray-50 p-2 md:mt-4 md:p-3">
-                        <div className="space-y-1 text-gray-800 text-xs md:text-sm">
-                          <div>
-                            <strong>Completion Rate:</strong>{" "}
-                            {Math.round(
-                              (contentAnalytics.done_events /
-                                contentAnalytics.total_events) *
-                                100
-                            )}
-                            % of events have been completed
-                          </div>
-                          {contentAnalytics.postponed_events > 0 && (
-                            <div>
-                              <strong>Postponed Rate:</strong>{" "}
-                              {Math.round(
-                                (contentAnalytics.postponed_events /
-                                  contentAnalytics.total_events) *
-                                  100
-                              )}
-                              % of events have been postponed
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                  <div className="shrink-0 font-bold text-2xl text-emerald-900 tabular-nums dark:text-emerald-100">
+                    {doneEvents}
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -608,51 +676,50 @@ export function AdminAnalyticsPage() {
         </TabsContent>
 
         <TabsContent value="recent">
-          <Card>
+          <Card className="border-border/70 shadow-xs">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                <Clock className="h-4 w-4" />
-                Recent Activity
+              <CardTitle className="flex items-center gap-2 font-display text-base sm:text-lg">
+                <Clock className="h-4 w-4 text-primary" />
+                Recent Visitor Activity
               </CardTitle>
-              <CardDescription className="text-xs md:text-sm">
-                Live feed of recent website visits
+              <CardDescription className="text-xs sm:text-sm">
+                Latest recorded page visits across your public website
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="max-h-96 space-y-2 overflow-y-auto">
+              <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
                 {recentVisits?.map((visit) => (
                   <div
-                    className="flex flex-col gap-2 rounded border bg-muted/20 p-2 sm:flex-row sm:items-center sm:justify-between md:p-3"
+                    className="flex flex-col gap-1.5 rounded-xl border border-border/70 bg-muted/20 p-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                     key={visit.id}
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
-                      <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium text-sm md:text-base">
+                        <div className="truncate font-medium text-sm">
                           {formatPagePath(visit.page_path)}
                         </div>
-                        <div className="text-muted-foreground text-xs md:text-sm">
+                        <div className="text-muted-foreground text-xs">
                           {format(
                             new Date(visit.visited_at),
-                            "MMM dd, yyyy HH:mm:ss"
+                            "MMM dd, yyyy · h:mm a"
                           )}
                         </div>
                       </div>
                     </div>
-                    <div className="ml-6 shrink-0 text-muted-foreground text-xs sm:ml-0 md:text-sm">
-                      {visit.referrer ? (
-                        <span className="block max-w-[200px] truncate">
-                          from {new URL(visit.referrer).hostname}
-                        </span>
-                      ) : (
-                        <span>direct visit</span>
-                      )}
-                    </div>
+                    <Badge
+                      className="ml-11 w-fit max-w-[200px] truncate rounded-full text-xs sm:ml-0"
+                      variant="secondary"
+                    >
+                      {formatReferrerHost(visit.referrer)}
+                    </Badge>
                   </div>
                 ))}
                 {(!recentVisits || recentVisits.length === 0) && (
-                  <div className="py-8 text-center text-muted-foreground">
-                    No recent activity
+                  <div className="py-10 text-center text-muted-foreground text-sm">
+                    No recent visitor activity recorded yet.
                   </div>
                 )}
               </div>

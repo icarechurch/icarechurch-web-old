@@ -1,13 +1,13 @@
 import type { format } from "date-fns";
 
-// Chart colors for data visualization
+// Royal Violet & Church-inspired data visualization palette
 export const CHART_COLORS = [
-  "#0088FE",
-  "#00C49F",
-  "#FFBB28",
-  "#FF8042",
-  "#8884d8",
-  "#82ca9d",
+  "#6C45A1",
+  "#8E6AC8",
+  "#3B82F6",
+  "#10B981",
+  "#F59E0B",
+  "#EC4899",
 ] as const;
 
 // Page path mappings for display names
@@ -17,6 +17,9 @@ export const PAGE_MAPPINGS: Record<string, string> = {
   "/ministries": "Ministries",
   "/services": "Services",
   "/events": "Events",
+  "/sermons": "Sermons",
+  "/gallery": "Gallery",
+  "/giving": "Giving",
   "/contact": "Contact",
   "/auth": "Authentication",
   "/admin": "Admin Dashboard",
@@ -28,6 +31,18 @@ export const PAGE_MAPPINGS: Record<string, string> = {
  */
 export function formatPagePath(path: string): string {
   return PAGE_MAPPINGS[path] || path;
+}
+
+/**
+ * Safely parses a referrer hostname without throwing on malformed URLs
+ */
+export function formatReferrerHost(referrer: string | null): string {
+  if (!referrer) return "Direct visit";
+  try {
+    return new URL(referrer).hostname;
+  } catch {
+    return "External link";
+  }
 }
 
 /**
