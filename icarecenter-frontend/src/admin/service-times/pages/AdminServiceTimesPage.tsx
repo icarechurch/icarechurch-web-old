@@ -1,6 +1,27 @@
-import { GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Clock, GripVertical, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
+import { DashboardSkeleton } from "@/admin/components/DashboardSkeleton";
+import {
+  getItemsToDisplay,
+  getResetForm,
+  handleDragLeave,
+  handleDragOver,
+  INITIAL_FORM_STATE,
+  isFormValid,
+  prepareSortOrderUpdates,
+  REQUIRED_FIELDS,
+  swapItems,
+} from "@/admin/service-times/service-times.constants";
+import {
+  useServiceTimeMutations,
+  useServiceTimes,
+} from "@/domains/service-times/hooks/useServiceTimes";
+import type {
+  ServiceTime,
+  ServiceTimeInsert,
+} from "@/domains/service-times/model/service-times.types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,6 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
+import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import {
@@ -21,26 +43,8 @@ import {
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
-import {
-  useServiceTimeMutations,
-  useServiceTimes,
-} from "@/domains/service-times/hooks/useServiceTimes";
-import type {
-  ServiceTime,
-  ServiceTimeInsert,
-} from "@/domains/service-times/model/service-times.types";
-import {
-  INITIAL_FORM_STATE,
-  REQUIRED_FIELDS,
-  getItemsToDisplay,
-  getResetForm,
-  handleDragLeave,
-  handleDragOver,
-  isFormValid,
-  prepareSortOrderUpdates,
-  swapItems,
-} from "@/admin/service-times/service-times.constants";
 
 type ServiceTimeForm = {
   name: string;
@@ -71,9 +75,7 @@ export function AdminServiceTimesPage() {
 
   const handleSave = async () => {
     if (!isFormValid(form)) {
-      toast.error(
-        `${REQUIRED_FIELDS.join(" and ")} are required`
-      );
+      toast.error(`${REQUIRED_FIELDS.join(" and ")} are required`);
       return;
     }
     try {
@@ -86,8 +88,8 @@ export function AdminServiceTimesPage() {
       }
       setOpen(false);
       resetForm();
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to save service time");
     }
   };
 
@@ -100,8 +102,8 @@ export function AdminServiceTimesPage() {
     try {
       await deleteServiceTime.mutateAsync(deleteId);
       toast.success("Deleted");
-    } catch (e: any) {
-      toast.error(e.message);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete");
     } finally {
       setDeleteId(null);
     }
@@ -131,74 +133,127 @@ export function AdminServiceTimesPage() {
     setOrderedItems(items);
     setDraggedItem(null);
 
-    // Save the new order to database
     const sortUpdates = prepareSortOrderUpdates(items);
     updateSortOrder
       .mutateAsync(sortUpdates)
       .then(() => toast.success("Order saved"))
-      .catch((e) => toast.error(e.message));
+      .catch((err: unknown) =>
+        toast.error(err instanceof Error ? err.message : "Failed to save order")
+      );
   };
+
+  if (isLoading) {
+    return <DashboardSkeleton cards={3} rows={2} showStatCards={false} />;
+  }
 
   const itemsToDisplay = getItemsToDisplay(orderedItems, serviceTimes);
 
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="font-semibold text-2xl">Service Times</h2>
-        <Dialog
-          onOpenChange={(o) => {
-            setOpen(o);
-            if (!o) resetForm();
-          }}
-          open={open}
-        >
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Add Service
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{editing ? "Edit" : "Add"} Service Time</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <Input
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Name *"
-                value={form.name}
-              />
-              <Input
-                onChange={(e) => setForm({ ...form, time: e.target.value })}
-                placeholder="Time * (e.g. 8:30-10:00 AM)"
-                value={form.time}
-              />
-              <Input
-                onChange={(e) => setForm({ ...form, audience: e.target.value })}
-                placeholder="Audience (e.g. All Ages)"
-                value={form.audience}
-              />
-              <Textarea
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
-                placeholder="Description"
-                value={form.description}
-              />
-              <Button className="w-full" onClick={handleSave}>
-                Save
+    <div className="space-y-6 pb-6">
+      <AdminPageHeader
+        actions={
+          <Dialog
+            onOpenChange={(o) => {
+              setOpen(o);
+              if (!o) resetForm();
+            }}
+            open={open}
+          >
+            <DialogTrigger asChild>
+              <Button className="w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Service
               </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+            </DialogTrigger>
+            <DialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-xl">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl">
+                  {editing ? "Edit" : "Add"} Service Time
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 pt-1">
+                <div className="space-y-1.5">
+                  <Label htmlFor="service-name">Service Name *</Label>
+                  <Input
+                    id="service-name"
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="e.g., Sunday Morning Worship"
+                    value={form.name}
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="service-time">Time *</Label>
+                    <Input
+                      id="service-time"
+                      onChange={(e) =>
+                        setForm({ ...form, time: e.target.value })
+                      }
+                      placeholder="e.g., 8:30 - 10:00 AM"
+                      value={form.time}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="service-audience">Audience</Label>
+                    <Input
+                      id="service-audience"
+                      onChange={(e) =>
+                        setForm({ ...form, audience: e.target.value })
+                      }
+                      placeholder="e.g., All Ages"
+                      value={form.audience}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="service-desc">Description</Label>
+                  <Textarea
+                    id="service-desc"
+                    onChange={(e) =>
+                      setForm({ ...form, description: e.target.value })
+                    }
+                    placeholder="Optional details about this service..."
+                    rows={3}
+                    value={form.description}
+                  />
+                </div>
+                <Button className="w-full" onClick={handleSave}>
+                  Save Service Time
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        }
+        badge={
+          itemsToDisplay ? `${itemsToDisplay.length} services` : undefined
+        }
+        description="Configure weekly worship schedules, service times, and target audiences."
+        icon={Clock}
+        title="Service Times"
+      />
+
+      <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 text-muted-foreground text-xs shadow-2xs">
+        <GripVertical className="h-4 w-4 shrink-0 text-primary" />
+        <span>Drag and drop service cards to reorder how they appear on your site.</span>
       </div>
-      {isLoading ? (
-        <p>Loading...</p>
+
+      {!itemsToDisplay || itemsToDisplay.length === 0 ? (
+        <Card className="border-border/70 border-dashed bg-card/60">
+          <CardContent className="py-12 text-center">
+            <Clock className="mx-auto mb-3 h-10 w-10 text-muted-foreground/60" />
+            <p className="font-medium text-foreground">
+              No service times configured
+            </p>
+            <p className="mt-1 text-muted-foreground text-xs">
+              Add your Sunday or midweek worship services to display them online.
+            </p>
+          </CardContent>
+        </Card>
       ) : (
-        <div className="grid gap-4">
-          {itemsToDisplay?.map((s) => (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {itemsToDisplay.map((s) => (
             <Card
-              className="cursor-move transition-colors hover:bg-secondary/50"
+              className="cursor-move border-border/70 shadow-xs transition-all duration-200 hover:border-primary/30 hover:shadow-sm"
               draggable
               key={s.id}
               onDragLeave={handleDragLeave}
@@ -206,13 +261,17 @@ export function AdminServiceTimesPage() {
               onDragStart={() => handleDragStart(s.id)}
               onDrop={(e) => handleDrop(e, s.id)}
             >
-              <CardHeader className="flex flex-row items-center justify-between py-3">
-                <div className="flex items-center gap-3">
-                  <GripVertical className="h-5 w-5 text-muted-foreground" />
-                  <CardTitle className="text-lg">{s.name}</CardTitle>
+              <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  <CardTitle className="truncate font-display text-lg">
+                    {s.name}
+                  </CardTitle>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-1">
                   <Button
+                    aria-label={`Edit ${s.name}`}
+                    className="h-8 w-8"
                     onClick={() => openEdit(s)}
                     size="icon"
                     variant="ghost"
@@ -220,17 +279,34 @@ export function AdminServiceTimesPage() {
                     <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
+                    aria-label={`Delete ${s.name}`}
+                    className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
                     onClick={() => handleDeleteClick(s.id)}
                     size="icon"
                     variant="ghost"
                   >
-                    <Trash2 className="h-4 w-4 text-destructive" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent className="pt-0 text-muted-foreground text-sm">
-                <p className="font-medium text-primary">{s.time}</p>
-                {s.audience && <p>{s.audience}</p>}
+              <CardContent className="space-y-2.5 pl-11 pt-0 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge className="rounded-full border-primary/20 bg-primary/10 font-medium text-primary">
+                    <Clock className="mr-1.5 h-3 w-3" />
+                    {s.time}
+                  </Badge>
+                  {s.audience && (
+                    <Badge className="rounded-full" variant="secondary">
+                      <Users className="mr-1.5 h-3 w-3" />
+                      {s.audience}
+                    </Badge>
+                  )}
+                </div>
+                {s.description && (
+                  <p className="line-clamp-2 text-muted-foreground text-xs sm:text-sm">
+                    {s.description}
+                  </p>
+                )}
               </CardContent>
             </Card>
           ))}
@@ -241,7 +317,7 @@ export function AdminServiceTimesPage() {
         onOpenChange={(open) => !open && setDeleteId(null)}
         open={!!deleteId}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
