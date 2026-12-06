@@ -13,10 +13,10 @@ function startNextServer(port) {
 
   const environment = {
     ...process.env,
-    NEXT_PUBLIC_SUPABASE_URL:
-      process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://ci.invalid",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "ci-placeholder-key",
+    NEXT_PUBLIC_SUPABASE_URL:
+      process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://ci.invalid",
   };
 
   if (process.platform === "win32") {
@@ -58,10 +58,30 @@ function stopNextServer(server) {
   }
 }
 
+async function waitForServerReady(port, remainingAttempts = 60) {
+  let lastError;
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/`);
+    if (response.ok) {
+      return { response };
+    }
+    lastError = new Error(`Unexpected status ${response.status}`);
+  } catch (error) {
+    lastError = error;
+  }
+
+  if (remainingAttempts <= 1) {
+    return { lastError };
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  return waitForServerReady(port, remainingAttempts - 1);
+}
+
 test("Next serves the page through SSR", async () => {
   const port = 31_000 + Math.floor(Math.random() * 1000);
   const server = startNextServer(port);
-  let response;
   let lastError;
 
   server.once("error", (error) => {
@@ -69,17 +89,8 @@ test("Next serves the page through SSR", async () => {
   });
 
   try {
-    for (let attempt = 0; attempt < 60; attempt += 1) {
-      try {
-        response = await fetch(`http://127.0.0.1:${port}/`);
-        if (response.ok) {
-          break;
-        }
-      } catch (error) {
-        lastError = error;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
+    const { lastError: readyError, response } = await waitForServerReady(port);
+    lastError = lastError ?? readyError;
 
     assert.ok(
       response?.ok,
