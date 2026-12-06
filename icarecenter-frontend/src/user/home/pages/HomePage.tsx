@@ -1,14 +1,41 @@
 import { ArrowDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
-import { Link } from "@/shared/navigation";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
+import { Link } from "@/shared/navigation";
 import { createChurchStructuredData } from "@/shared/seo/organization-structured-data";
 import { EventPopup } from "@/user/home/components/EventPopup";
 import { CareGrid } from "@/user/ministries/components/CareGrid";
 
+const HERO_BACKGROUND_IMAGES = [
+  {
+    alt: "Worship leader singing during church service",
+    objectPositionClass: "object-[65%_center]",
+    src: "/hero-worship-1.jpg",
+  },
+  {
+    alt: "Congregant raising hands in worship",
+    objectPositionClass: "object-[42%_center]",
+    src: "/hero-worship-2.jpg",
+  },
+] as const;
+
+const HERO_IMAGE_ROTATION_MS = 60_000;
+
 const Index = () => {
   const { data: churchInfo } = useChurchInfo();
+  const [activeHeroImageIndex, setActiveHeroImageIndex] = useState(0);
+
+  useEffect(() => {
+    const rotationTimer = setInterval(() => {
+      setActiveHeroImageIndex(
+        (currentIndex) => (currentIndex + 1) % HERO_BACKGROUND_IMAGES.length
+      );
+    }, HERO_IMAGE_ROTATION_MS);
+
+    return () => clearInterval(rotationTimer);
+  }, []);
 
   const handleScrollToAbout = () => {
     const aboutSection = document.getElementById("about");
@@ -26,15 +53,36 @@ const Index = () => {
 
       {/* Hero */}
       <section
-        className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-church-navy via-church-navy/95 to-church-gold/20"
+        className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-[#2B1B40] via-[#483060] to-[#604880]"
         id="hero"
       >
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1920')] bg-center bg-cover opacity-40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-church-navy/90 via-black/45 to-black/35" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          {HERO_BACKGROUND_IMAGES.map((image, index) => {
+            const isActive = index === activeHeroImageIndex;
+            return (
+              <img
+                alt={image.alt}
+                className={`absolute inset-0 h-full w-full object-cover ${image.objectPositionClass} transition-opacity duration-1000 motion-reduce:transition-none ${
+                  isActive ? "opacity-45" : "opacity-0"
+                }`}
+                data-hero-active={isActive ? "true" : "false"}
+                decoding="async"
+                key={image.src}
+                loading="eager"
+                src={image.src}
+              />
+            );
+          })}
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#26173B]/85 via-[#483060]/50 to-[#584078]/20" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-church-navy/85 via-transparent to-[#26173B]/35" />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 pt-20 pb-8 sm:px-6 lg:px-8">
-          <div className="my-auto max-w-4xl py-12">
-            <h1 className="mb-6 font-bold font-display text-4xl text-white leading-[1.08] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+        <div className="relative z-10 mx-auto flex w-full max-w-[92rem] flex-1 flex-col justify-between px-4 pt-20 pb-8 sm:px-6 lg:px-8">
+          <div className="my-auto max-w-lg py-12 lg:max-w-[33rem]">
+            <h1 className="mb-6 font-bold font-display text-4xl text-white leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.35rem] xl:text-[3.75rem]">
               Welcome to
               <br />
               <span className="text-church-gold">
@@ -42,7 +90,7 @@ const Index = () => {
               </span>
             </h1>
 
-            <p className="mb-9 max-w-xl text-lg text-white/85 leading-relaxed md:text-xl">
+            <p className="mb-9 max-w-md text-lg text-white/90 leading-relaxed md:text-xl">
               A Christ-centered church family in{" "}
               {churchInfo?.city || "Olongapo City"} where people worship, grow,
               and serve together.
@@ -58,7 +106,7 @@ const Index = () => {
               </Button>
               <Button
                 asChild
-                className="h-11 rounded-md border border-white/40 bg-white/5 px-6 font-medium text-white shadow-none transition-colors hover:bg-white hover:text-church-navy"
+                className="h-11 rounded-md border border-white/50 bg-white/10 px-6 font-medium text-white shadow-none transition-colors hover:bg-white hover:text-church-navy"
                 size="lg"
                 variant="outline"
               >
