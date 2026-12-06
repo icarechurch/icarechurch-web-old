@@ -21,6 +21,12 @@ const HERO_BACKGROUND_IMAGES = [
   },
 ] as const;
 
+const HERO_QUICK_LINKS = [
+  { label: "About Our Church", to: "/about" },
+  { label: "Service Times", to: "/services" },
+  { label: "Plan Your Visit", to: "/contact" },
+] as const;
+
 const HERO_IMAGE_ROTATION_MS = 60_000;
 
 const Index = () => {
@@ -53,7 +59,7 @@ const Index = () => {
 
       {/* Hero */}
       <section
-        className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-[#2B1B40] via-[#483060] to-[#604880]"
+        className="relative flex min-h-svh flex-col justify-between bg-gradient-to-br from-[#2B1B40] via-[#483060] to-[#604880]"
         id="hero"
       >
         <div
@@ -80,8 +86,8 @@ const Index = () => {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#26173B]/85 via-[#483060]/50 to-[#584078]/20" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-church-navy/85 via-transparent to-[#26173B]/35" />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-[92rem] flex-1 flex-col justify-between px-4 pt-20 pb-8 sm:px-6 lg:px-8">
-          <div className="my-auto max-w-lg py-12 lg:max-w-[33rem]">
+        <div className="relative z-10 mx-auto flex w-full max-w-[92rem] flex-1 flex-col justify-between px-4 pt-12 pb-6 sm:px-6 sm:pt-20 sm:pb-8 lg:px-8">
+          <div className="my-auto max-w-lg py-8 sm:py-12 lg:max-w-[33rem]">
             <h1 className="mb-6 font-bold font-display text-4xl text-white leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.35rem] xl:text-[3.75rem]">
               Welcome to
               <br />
@@ -115,27 +121,24 @@ const Index = () => {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-4 border-white/15 border-t pt-5 text-sm text-white/80 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <Link className="transition-colors hover:text-white" to="/about">
-                About Our Church
-              </Link>
-              <Link
-                className="transition-colors hover:text-white"
-                to="/services"
-              >
-                Service Times
-              </Link>
-              <Link
-                className="transition-colors hover:text-white"
-                to="/contact"
-              >
-                Plan Your Visit
-              </Link>
-            </div>
+          <div className="flex flex-col justify-between gap-2 border-white/15 border-t pt-3 text-white/80 text-xs sm:flex-row sm:items-center sm:gap-4 sm:pt-5 sm:text-sm">
+            <nav
+              aria-label="Hero quick links"
+              className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:justify-start sm:gap-x-6 sm:gap-y-2"
+            >
+              {HERO_QUICK_LINKS.map((link) => (
+                <Link
+                  className="inline-flex min-h-9 items-center whitespace-nowrap transition-colors hover:text-white active:text-white sm:min-h-0"
+                  key={link.to}
+                  to={link.to}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
 
             <button
-              className="inline-flex items-center gap-2 self-start text-white/80 transition-colors hover:text-white sm:self-auto"
+              className="inline-flex min-h-9 items-center gap-2 self-start text-sm text-white/80 transition-colors hover:text-white active:text-white sm:min-h-0 sm:self-auto"
               onClick={handleScrollToAbout}
               type="button"
             >
