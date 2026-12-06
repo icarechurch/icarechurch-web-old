@@ -1,5 +1,29 @@
 import { Image as ImageIcon, Loader2, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
+import { DashboardSkeleton } from "@/admin/components/DashboardSkeleton";
+import {
+  FORM_LABELS,
+  GALLERY_STORAGE_BUCKET,
+  getDialogDescription,
+  getSubtitle,
+  isGalleryFull,
+  MAX_GALLERY_IMAGES,
+  UI_TEXT,
+} from "@/admin/gallery/gallery.constants";
+import { useGallery, useGalleryMutations } from "@/domains/gallery/hooks/useGallery";
+import type { GalleryImage } from "@/domains/gallery/model/gallery.types";
+import { storageService } from "@/infrastructure/supabase/storage";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import {
@@ -13,18 +37,9 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import { Progress } from "@/shared/components/ui/progress";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useToast } from "@/shared/components/ui/use-toast";
-import { useGallery, useGalleryMutations } from "@/domains/gallery/hooks/useGallery";
-import { storageService } from "@/infrastructure/supabase/storage";
-import {
-  FORM_LABELS,
-  GALLERY_STORAGE_BUCKET,
-  getDialogDescription,
-  getSubtitle,
-  isGalleryFull,
-  UI_TEXT,
-} from "@/admin/gallery/gallery.constants";
 
 export function AdminGalleryPage() {
   const { data: images, isLoading } = useGallery();
@@ -32,6 +47,7 @@ export function AdminGalleryPage() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [imageToDelete, setImageToDelete] = useState<GalleryImage | null>(null);
 
   // Form state
   const [title, setTitle] = useState("");
@@ -69,13 +85,11 @@ export function AdminGalleryPage() {
     try {
       setIsUploading(true);
 
-      // 1. Upload file to Supabase Storage
       const { publicUrl } = await storageService.uploadImage({
         file: selectedFile,
         bucket: GALLERY_STORAGE_BUCKET,
       });
 
-      // 2. Save to Database
       await uploadImage.mutateAsync({
         title,
         description: description || null,
@@ -89,7 +103,7 @@ export function AdminGalleryPage() {
 
       setIsDialogOpen(false);
       resetForm();
-    } catch (_error) {
+    } catch {
       toast({
         title: UI_TEXT.uploadError.title,
         description: UI_TEXT.uploadError.description,
@@ -100,14 +114,13 @@ export function AdminGalleryPage() {
     }
   };
 
-  const handleDelete = async (id: string, imageUrl: string) => {
+  const confirmDelete = async () => {
+    if (!imageToDelete) return;
     try {
-      // Extract filename from URL to delete from storage
-      const fileName = imageUrl.split("/").at(-1);
+      const fileName = imageToDelete.image_url.split("/").at(-1);
 
-      await deleteImage.mutateAsync(id);
+      await deleteImage.mutateAsync(imageToDelete.id);
 
-      // Also delete the file from storage to prevent orphaned files
       if (fileName) {
         await storageService.deleteFile(GALLERY_STORAGE_BUCKET, fileName);
       }
@@ -116,137 +129,211 @@ export function AdminGalleryPage() {
         title: UI_TEXT.deleteSuccess.title,
         description: UI_TEXT.deleteSuccess.description,
       });
-    } catch (_error) {
+    } catch {
       toast({
         title: UI_TEXT.deleteError.title,
         description: UI_TEXT.deleteError.description,
         variant: "destructive",
       });
+    } finally {
+      setImageToDelete(null);
     }
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        {UI_TEXT.loading}
-      </div>
-    );
+    return <DashboardSkeleton cards={3} rows={2} showStatCards={false} />;
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-bold font-display text-2xl">{UI_TEXT.title}</h2>
-          <p className="text-muted-foreground">
-            {getSubtitle(images?.length || 0)}
-          </p>
-        </div>
-        <Dialog onOpenChange={setIsDialogOpen} open={isDialogOpen}>
-          <DialogTrigger asChild>
-            <Button disabled={isGalleryFull(images?.length || 0)}>
-              <Plus className="mr-2 h-4 w-4" />
-              {UI_TEXT.addButton}
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{UI_TEXT.dialogTitle}</DialogTitle>
-              <DialogDescription>
-                {getDialogDescription(images?.length || 0)}
-              </DialogDescription>
-            </DialogHeader>
-            <form className="space-y-4" onSubmit={handleUpload}>
-              <div className="space-y-2">
-                <Label htmlFor="title">{FORM_LABELS.title}</Label>
-                <Input
-                  id="title"
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={FORM_LABELS.titlePlaceholder}
-                  required
-                  value={title}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="description">{FORM_LABELS.description}</Label>
-                <Textarea
-                  id="description"
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder={FORM_LABELS.descriptionPlaceholder}
-                  value={description}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="image">{FORM_LABELS.imageFile}</Label>
-                <Input
-                  accept="image/*"
-                  id="image"
-                  onChange={handleFileChange}
-                  required
-                  type="file"
-                />
-              </div>
-              <DialogFooter>
-                <Button disabled={isUploading} type="submit">
-                  {isUploading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {FORM_LABELS.uploadingButton}
-                    </>
-                  ) : (
-                    FORM_LABELS.uploadButton
-                  )}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
+  const imageCount = images?.length || 0;
+  const capacityPercent = Math.min(
+    100,
+    Math.round((imageCount / MAX_GALLERY_IMAGES) * 100)
+  );
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+  return (
+    <div className="space-y-6 pb-6">
+      <AdminPageHeader
+        actions={
+          <Dialog
+            onOpenChange={(open) => {
+              setIsDialogOpen(open);
+              if (!open) resetForm();
+            }}
+            open={isDialogOpen}
+          >
+            <DialogTrigger asChild>
+              <Button
+                className="w-full sm:w-auto"
+                disabled={isGalleryFull(imageCount)}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                {UI_TEXT.addButton}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-xl">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl">
+                  {UI_TEXT.dialogTitle}
+                </DialogTitle>
+                <DialogDescription>
+                  {getDialogDescription(imageCount)}
+                </DialogDescription>
+              </DialogHeader>
+              <form className="space-y-4" onSubmit={handleUpload}>
+                <div className="space-y-1.5">
+                  <Label htmlFor="title">{FORM_LABELS.title}</Label>
+                  <Input
+                    id="title"
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder={FORM_LABELS.titlePlaceholder}
+                    required
+                    value={title}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="description">
+                    {FORM_LABELS.description}
+                  </Label>
+                  <Textarea
+                    id="description"
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder={FORM_LABELS.descriptionPlaceholder}
+                    rows={3}
+                    value={description}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="image">{FORM_LABELS.imageFile}</Label>
+                  <Input
+                    accept="image/*"
+                    id="image"
+                    onChange={handleFileChange}
+                    required
+                    type="file"
+                  />
+                </div>
+                <DialogFooter className="gap-2">
+                  <Button
+                    className="w-full sm:w-auto"
+                    disabled={isUploading}
+                    type="submit"
+                  >
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {FORM_LABELS.uploadingButton}
+                      </>
+                    ) : (
+                      FORM_LABELS.uploadButton
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        }
+        badge={`${imageCount} / ${MAX_GALLERY_IMAGES} photos`}
+        description={getSubtitle(imageCount)}
+        icon={ImageIcon}
+        title={UI_TEXT.title}
+      />
+
+      {/* Capacity Progress Bar */}
+      <Card className="border-border/70 shadow-xs">
+        <CardContent className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-0.5">
+            <p className="font-medium text-sm">Gallery Storage Capacity</p>
+            <p className="text-muted-foreground text-xs">
+              {imageCount} of {MAX_GALLERY_IMAGES} curated community photos
+              published.
+            </p>
+          </div>
+          <div className="flex w-full items-center gap-3 sm:w-56">
+            <Progress className="h-2" value={capacityPercent} />
+            <span className="shrink-0 font-medium text-xs tabular-nums">
+              {capacityPercent}%
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Gallery Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {images?.map((image) => (
-          <Card className="group overflow-hidden" key={image.id}>
-            <div className="relative aspect-video">
+          <Card
+            className="group overflow-hidden border-border/70 shadow-xs transition-all duration-200 hover:border-primary/30 hover:shadow-sm"
+            key={image.id}
+          >
+            <div className="relative aspect-video overflow-hidden bg-muted">
               <img
                 alt={image.title}
-                className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 height={720}
                 src={image.image_url}
                 width={1280}
               />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+              <div className="absolute top-2.5 right-2.5 md:opacity-0 md:transition-opacity md:group-hover:opacity-100">
                 <Button
-                  onClick={() => handleDelete(image.id, image.image_url)}
+                  aria-label={`Delete ${image.title}`}
+                  className="h-8 gap-1.5 shadow-sm"
+                  onClick={() => setImageToDelete(image)}
                   size="sm"
                   variant="destructive"
                 >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  {FORM_LABELS.deleteButton}
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span className="text-xs">{FORM_LABELS.deleteButton}</span>
                 </Button>
               </div>
             </div>
             <CardContent className="p-4">
-              <h3 className="truncate font-semibold">{image.title}</h3>
+              <h3 className="truncate font-display font-semibold text-base">
+                {image.title}
+              </h3>
               {!!image.description && (
-                <p className="mt-1 line-clamp-2 text-muted-foreground text-sm">
+                <p className="mt-1 line-clamp-2 text-muted-foreground text-xs sm:text-sm">
                   {image.description}
                 </p>
               )}
             </CardContent>
           </Card>
         ))}
+
         {(!images || images.length === 0) && (
-          <div className="col-span-full rounded-lg border-2 border-dashed py-12 text-center">
-            <ImageIcon className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-            <h3 className="font-medium text-lg text-muted-foreground">
+          <div className="col-span-full rounded-xl border-2 border-border/70 border-dashed bg-card/60 py-14 text-center">
+            <ImageIcon className="mx-auto mb-3 h-10 w-10 text-muted-foreground/60" />
+            <h3 className="font-medium text-base text-foreground">
               {UI_TEXT.emptyState.heading}
             </h3>
-            <p className="text-muted-foreground text-sm">
+            <p className="mt-1 text-muted-foreground text-xs sm:text-sm">
               {UI_TEXT.emptyState.description}
             </p>
           </div>
         )}
       </div>
+
+      <AlertDialog
+        onOpenChange={(open) => !open && setImageToDelete(null)}
+        open={!!imageToDelete}
+      >
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete gallery photo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove &quot;{imageToDelete?.title}&quot;
+              from the church gallery.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={confirmDelete}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
