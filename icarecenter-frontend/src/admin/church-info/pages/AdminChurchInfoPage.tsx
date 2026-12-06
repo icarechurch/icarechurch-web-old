@@ -1,6 +1,39 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Building,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Plus,
+  Radio,
+  Save,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import {
+  createDefaultPastorForm,
+  DEFAULT_CHURCH_INFO_FORM,
+  getErrorMessage,
+  getInitials,
+  pastorToFormState,
+} from "@/admin/church-info/adminchurchinfo";
+import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
+import { DashboardSkeleton } from "@/admin/components/DashboardSkeleton";
+import {
+  useChurchInfo,
+  useChurchInfoMutation,
+} from "@/domains/church-info/hooks/useChurchInfo";
+import {
+  usePastorMutations,
+  usePastors,
+} from "@/domains/pastors/hooks/usePastors";
+import type {
+  Pastor,
+  PastorInsert,
+} from "@/domains/pastors/model/pastors.types";
+import { ImageUpload } from "@/shared/components/media/ImageUpload";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,8 +44,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
+import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -23,18 +63,8 @@ import {
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
-import { useChurchInfo, useChurchInfoMutation } from "@/domains/church-info/hooks/useChurchInfo";
-import { usePastorMutations, usePastors } from "@/domains/pastors/hooks/usePastors";
-import type { Pastor, PastorInsert } from "@/domains/pastors/model/pastors.types";
-import { ImageUpload } from "@/shared/components/media/ImageUpload";
-import {
-  createDefaultPastorForm,
-  DEFAULT_CHURCH_INFO_FORM,
-  getErrorMessage,
-  getInitials,
-  pastorToFormState,
-} from "@/admin/church-info/adminchurchinfo";
 
 type ChurchInfoForm = {
   [Field in keyof typeof DEFAULT_CHURCH_INFO_FORM]: string;
@@ -47,11 +77,9 @@ export function AdminChurchInfoPage() {
   const { createPastor, updatePastor, deletePastor } = usePastorMutations();
 
   const [form, setForm] = useState<ChurchInfoForm>(DEFAULT_CHURCH_INFO_FORM);
-
   const [pastorForm, setPastorForm] = useState<PastorInsert>(
     createDefaultPastorForm()
   );
-
   const [editingPastor, setEditingPastor] = useState<Pastor | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [pastorToDelete, setPastorToDelete] = useState<Pastor | null>(null);
@@ -142,74 +170,114 @@ export function AdminChurchInfoPage() {
     }
   };
 
-  if (isLoading || pastorsLoading) return <p>Loading...</p>;
+  if (isLoading || pastorsLoading) {
+    return <DashboardSkeleton cards={3} rows={2} showStatCards={false} />;
+  }
 
   return (
-    <div className="space-y-6">
-      <h2 className="font-semibold text-2xl">Church Information</h2>
+    <div className="space-y-6 pb-6">
+      <AdminPageHeader
+        actions={
+          <Button
+            className="w-full sm:w-auto"
+            disabled={mutation.isPending}
+            onClick={handleSaveChurchInfo}
+          >
+            <Save className="mr-2 h-4 w-4" />
+            Save All Changes
+          </Button>
+        }
+        description="Manage pastoral leadership, church contact profile, livestream fallback, and address."
+        icon={Building}
+        title="Church Information"
+      />
 
       {/* Pastors Management */}
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle>Pastors</CardTitle>
+      <Card className="border-border/70 shadow-xs">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2 font-display text-lg">
+              <Users className="h-4 w-4 text-primary" />
+              Pastoral Leadership
+              {pastors && (
+                <Badge className="rounded-full text-xs" variant="secondary">
+                  {pastors.length}
+                </Badge>
+              )}
+            </CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
+              Displayed on the About & Leadership section of your church site.
+            </CardDescription>
+          </div>
           <Dialog onOpenChange={setDialogOpen} open={dialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => handleOpenDialog()} size="sm">
+              <Button
+                className="w-full sm:w-auto"
+                onClick={() => handleOpenDialog()}
+                size="sm"
+              >
                 <Plus className="mr-2 h-4 w-4" />
                 Add Pastor
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md">
+            <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-xl">
               <DialogHeader>
-                <DialogTitle>
+                <DialogTitle className="font-display text-xl">
                   {editingPastor ? "Edit Pastor" : "Add Pastor"}
                 </DialogTitle>
               </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <label className="font-medium text-sm">Name *</label>
+              <div className="space-y-4 py-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="pastor-name">Name *</Label>
                   <Input
+                    id="pastor-name"
                     onChange={handlePastorFieldChange("name")}
                     placeholder="Pastor Name"
                     value={pastorForm.name}
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="font-medium text-sm">Title</label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="pastor-title">Title</Label>
                   <Input
+                    id="pastor-title"
                     onChange={handlePastorFieldChange("title")}
                     placeholder="e.g., Senior Pastor, Associate Pastor"
                     value={pastorForm.title || ""}
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="font-medium text-sm">Email</label>
-                  <Input
-                    onChange={handlePastorFieldChange("email")}
-                    placeholder="pastor@church.com"
-                    type="email"
-                    value={pastorForm.email || ""}
-                  />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pastor-email">Email</Label>
+                    <Input
+                      id="pastor-email"
+                      onChange={handlePastorFieldChange("email")}
+                      placeholder="pastor@church.com"
+                      type="email"
+                      value={pastorForm.email || ""}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pastor-phone">Phone</Label>
+                    <Input
+                      id="pastor-phone"
+                      onChange={handlePastorFieldChange("phone")}
+                      placeholder="Phone Number"
+                      value={pastorForm.phone || ""}
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <label className="font-medium text-sm">Phone</label>
-                  <Input
-                    onChange={handlePastorFieldChange("phone")}
-                    placeholder="Phone Number"
-                    value={pastorForm.phone || ""}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="font-medium text-sm">Bio</label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="pastor-bio">Bio</Label>
                   <Textarea
+                    id="pastor-bio"
                     onChange={handlePastorFieldChange("bio")}
                     placeholder="Short biography..."
                     rows={3}
                     value={pastorForm.bio || ""}
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="font-medium text-sm">Profile Image</label>
+                <div className="space-y-1.5">
+                  <Label>Profile Image</Label>
                   <ImageUpload
                     folder="pastors"
                     onChange={(url) =>
@@ -218,16 +286,17 @@ export function AdminChurchInfoPage() {
                     value={pastorForm.image_url || ""}
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="font-medium text-sm">Facebook URL</label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="pastor-fb">Facebook URL</Label>
                   <Input
+                    id="pastor-fb"
                     onChange={handlePastorFieldChange("facebook_url")}
                     placeholder="https://facebook.com/pastor.profile"
                     value={pastorForm.facebook_url || ""}
                   />
                 </div>
               </div>
-              <DialogFooter>
+              <DialogFooter className="gap-2">
                 <DialogClose asChild>
                   <Button variant="outline">Cancel</Button>
                 </DialogClose>
@@ -243,34 +312,36 @@ export function AdminChurchInfoPage() {
         </CardHeader>
         <CardContent>
           {!pastors || pastors.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No pastors added yet. Click "Add Pastor" to get started.
+            <p className="rounded-xl border border-dashed py-8 text-center text-muted-foreground text-sm">
+              No pastors added yet. Click &quot;Add Pastor&quot; to get started.
             </p>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {pastors.map((pastor) => (
                 <div
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/20 p-3.5 transition-colors hover:bg-muted/40"
                   key={pastor.id}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/15 bg-primary/10">
                       {pastor.image_url ? (
                         <img
                           alt={pastor.name}
-                          className="h-12 w-12 rounded-full object-cover"
+                          className="h-12 w-12 object-cover"
                           src={pastor.image_url}
                         />
                       ) : (
-                        <span className="font-bold text-lg text-primary">
+                        <span className="font-bold text-base text-primary">
                           {getInitials(pastor.name)}
                         </span>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h4 className="truncate font-medium">{pastor.name}</h4>
+                      <h4 className="truncate font-semibold text-sm sm:text-base">
+                        {pastor.name}
+                      </h4>
                       {pastor.title && (
-                        <p className="truncate text-muted-foreground text-sm">
+                        <p className="truncate text-primary text-xs sm:text-sm">
                           {pastor.title}
                         </p>
                       )}
@@ -281,8 +352,10 @@ export function AdminChurchInfoPage() {
                       )}
                     </div>
                   </div>
-                  <div className="flex shrink-0 gap-2">
+                  <div className="flex shrink-0 gap-1">
                     <Button
+                      aria-label={`Edit ${pastor.name}`}
+                      className="h-8 w-8"
                       onClick={() => handleOpenDialog(pastor)}
                       size="icon"
                       variant="ghost"
@@ -290,11 +363,13 @@ export function AdminChurchInfoPage() {
                       <Pencil className="h-4 w-4" />
                     </Button>
                     <Button
+                      aria-label={`Delete ${pastor.name}`}
+                      className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
                       onClick={() => setPastorToDelete(pastor)}
                       size="icon"
                       variant="ghost"
                     >
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -309,7 +384,7 @@ export function AdminChurchInfoPage() {
         onOpenChange={(open) => !open && setPastorToDelete(null)}
         open={!!pastorToDelete}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Pastor</AlertDialogTitle>
             <AlertDialogDescription>
@@ -334,106 +409,152 @@ export function AdminChurchInfoPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Church Details */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Church Details</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <h5>Church Name</h5>
-          <Input
-            onChange={handleChurchFieldChange("church_name")}
-            placeholder="Church Name"
-            value={form.church_name}
-          />
-          <h5>Contact Information</h5>
-          <Input
-            onChange={handleChurchFieldChange("phone")}
-            placeholder="Phone"
-            value={form.phone}
-          />
-          <h5>Email</h5>
-          <Input
-            onChange={handleChurchFieldChange("email")}
-            placeholder="Email"
-            value={form.email}
-          />
-          <h5>Office Hours</h5>
-          <Input
-            onChange={handleChurchFieldChange("office_hours")}
-            placeholder="Office Hours"
-            value={form.office_hours}
-          />
-        </CardContent>
-      </Card>
-
-      {/* Livestream Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Livestream Settings</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <h5>Fallback Stream URL</h5>
-            <Input
-              onChange={handleChurchFieldChange("fallback_stream_url")}
-              placeholder="https://www.facebook.com/your-page/videos/..."
-              value={form.fallback_stream_url}
-            />
-            <p className="text-muted-foreground text-sm">
-              This URL will be used as a backup when the automatic stream
-              detection fails.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Location */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Location</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <h5>Address</h5>
-            <Input
-              onChange={handleChurchFieldChange("address")}
-              placeholder="Address"
-              value={form.address}
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="space-y-2">
-              <h5>City</h5>
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Church Details */}
+        <Card className="border-border/70 shadow-xs">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-display text-lg">
+              <Phone className="h-4 w-4 text-primary" />
+              Church Profile & Contact
+            </CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
+              Public name, phone, email, and office schedule.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="church-name">Church Name</Label>
               <Input
-                onChange={handleChurchFieldChange("city")}
-                placeholder="City"
-                value={form.city}
+                id="church-name"
+                onChange={handleChurchFieldChange("church_name")}
+                placeholder="Church Name"
+                value={form.church_name}
               />
             </div>
-            <div className="space-y-2">
-              <h5>State</h5>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="church-phone">Contact Phone</Label>
+                <Input
+                  id="church-phone"
+                  onChange={handleChurchFieldChange("phone")}
+                  placeholder="Phone"
+                  value={form.phone}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="church-email">Contact Email</Label>
+                <div className="relative">
+                  <Mail className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    className="pl-9"
+                    id="church-email"
+                    onChange={handleChurchFieldChange("email")}
+                    placeholder="Email"
+                    value={form.email}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="church-hours">Office Hours</Label>
               <Input
-                onChange={handleChurchFieldChange("state")}
-                placeholder="State"
-                value={form.state}
+                id="church-hours"
+                onChange={handleChurchFieldChange("office_hours")}
+                placeholder="e.g., Mon - Fri, 9:00 AM - 5:00 PM"
+                value={form.office_hours}
               />
             </div>
-            <div className="space-y-2">
-              <h5>Zip</h5>
-              <Input
-                onChange={handleChurchFieldChange("zip")}
-                placeholder="Zip"
-                value={form.zip}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Button onClick={handleSaveChurchInfo} size="lg">
-        Save All Changes
-      </Button>
+        {/* Location & Livestream */}
+        <div className="space-y-6">
+          <Card className="border-border/70 shadow-xs">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 font-display text-lg">
+                <MapPin className="h-4 w-4 text-primary" />
+                Location
+              </CardTitle>
+              <CardDescription className="text-xs sm:text-sm">
+                Physical campus address shown on Services & Contact pages.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="church-address">Street Address</Label>
+                <Input
+                  id="church-address"
+                  onChange={handleChurchFieldChange("address")}
+                  placeholder="Address"
+                  value={form.address}
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="church-city">City</Label>
+                  <Input
+                    id="church-city"
+                    onChange={handleChurchFieldChange("city")}
+                    placeholder="City"
+                    value={form.city}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="church-state">Province / State</Label>
+                  <Input
+                    id="church-state"
+                    onChange={handleChurchFieldChange("state")}
+                    placeholder="State"
+                    value={form.state}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="church-zip">Postal Code</Label>
+                  <Input
+                    id="church-zip"
+                    onChange={handleChurchFieldChange("zip")}
+                    placeholder="Zip"
+                    value={form.zip}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-border/70 shadow-xs">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 font-display text-lg">
+                <Radio className="h-4 w-4 text-primary" />
+                Livestream Fallback
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Label htmlFor="fallback-stream">Fallback Stream URL</Label>
+              <Input
+                id="fallback-stream"
+                onChange={handleChurchFieldChange("fallback_stream_url")}
+                placeholder="https://www.facebook.com/your-page/videos/..."
+                value={form.fallback_stream_url}
+              />
+              <p className="text-muted-foreground text-xs">
+                Used as a backup when automatic stream detection is unavailable.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <div className="flex justify-end">
+        <Button
+          className="w-full sm:w-auto"
+          disabled={mutation.isPending}
+          onClick={handleSaveChurchInfo}
+          size="lg"
+        >
+          <Save className="mr-2 h-4 w-4" />
+          Save All Changes
+        </Button>
+      </div>
     </div>
   );
 }

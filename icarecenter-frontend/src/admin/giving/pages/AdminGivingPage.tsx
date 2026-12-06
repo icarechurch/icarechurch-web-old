@@ -1,17 +1,16 @@
-import { Loader2 } from "lucide-react";
+import { Heart, Loader2, Save } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { useToast } from "@/shared/hooks/use-toast";
-import { useGivingSettings, useUpdateGivingSettings } from "@/domains/giving/hooks/useGiving";
+import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
+import { DashboardSkeleton } from "@/admin/components/DashboardSkeleton";
 import { AdminGivingPlatformSection } from "@/admin/giving/components/AdminGivingPlatformSection";
 import { AdminGivingQRSection } from "@/admin/giving/components/AdminGivingQRSection";
+import {
+  useGivingSettings,
+  useUpdateGivingSettings,
+} from "@/domains/giving/hooks/useGiving";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent } from "@/shared/components/ui/card";
+import { useToast } from "@/shared/hooks/use-toast";
 
 export function AdminGivingPage() {
   const { data: settings, isLoading } = useGivingSettings();
@@ -52,7 +51,7 @@ export function AdminGivingPage() {
         title: "Success",
         description: "Giving settings updated successfully",
       });
-    } catch (_error) {
+    } catch {
       toast({
         title: "Error",
         description: "Failed to update giving settings. Please try again.",
@@ -62,56 +61,63 @@ export function AdminGivingPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
+    return <DashboardSkeleton cards={2} rows={2} showStatCards={false} />;
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Giving Settings</CardTitle>
-          <CardDescription>
-            Manage donation options and payment methods for the Giving page
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <AdminGivingQRSection
-            onQrUrlChange={(url) =>
-              setFormData({ ...formData, gcash_qr_url: url })
-            }
-            qrUrl={formData.gcash_qr_url}
-          />
+    <div className="space-y-6 pb-6">
+      <AdminPageHeader
+        actions={
+          <Button
+            className="w-full sm:w-auto"
+            disabled={updateSettings.isLoading}
+            onClick={handleSave}
+          >
+            {updateSettings.isLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="mr-2 h-4 w-4" />
+                Save Changes
+              </>
+            )}
+          </Button>
+        }
+        description="Manage tithes, offering QR codes, and online giving links displayed to your congregation."
+        icon={Heart}
+        title="Giving & Generosity"
+      />
 
-          <AdminGivingPlatformSection
-            onPlatformNameChange={(value) =>
-              setFormData({ ...formData, donation_platform_name: value })
-            }
-            onPlatformUrlChange={(value) =>
-              setFormData({ ...formData, donation_platform_url: value })
-            }
-            platformName={formData.donation_platform_name}
-            platformUrl={formData.donation_platform_url}
-          />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="border-border/70 shadow-xs">
+          <CardContent className="p-5 sm:p-6">
+            <AdminGivingQRSection
+              onQrUrlChange={(url) =>
+                setFormData({ ...formData, gcash_qr_url: url })
+              }
+              qrUrl={formData.gcash_qr_url}
+            />
+          </CardContent>
+        </Card>
 
-          {/* Save Button */}
-          <div className="border-t pt-6">
-            <Button disabled={updateSettings.isLoading} onClick={handleSave}>
-              {updateSettings.isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                "Save Changes"
-              )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        <Card className="border-border/70 shadow-xs">
+          <CardContent className="p-5 sm:p-6">
+            <AdminGivingPlatformSection
+              onPlatformNameChange={(value) =>
+                setFormData({ ...formData, donation_platform_name: value })
+              }
+              onPlatformUrlChange={(value) =>
+                setFormData({ ...formData, donation_platform_url: value })
+              }
+              platformName={formData.donation_platform_name}
+              platformUrl={formData.donation_platform_url}
+            />
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

@@ -45,14 +45,14 @@ html {
 
     --radius: 0.5rem;
 
-    --sidebar-background: 268 38% 18%;
-    --sidebar-foreground: 266 24% 96%;
-    --sidebar-primary: 266 42% 54%;
+    --sidebar-background: 264 25% 98%;
+    --sidebar-foreground: 268 24% 18%;
+    --sidebar-primary: 266 36% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 268 32% 25%;
-    --sidebar-accent-foreground: 266 24% 96%;
-    --sidebar-border: 268 30% 26%;
-    --sidebar-ring: 266 42% 54%;
+    --sidebar-accent: 264 14% 93%;
+    --sidebar-accent-foreground: 268 24% 14%;
+    --sidebar-border: 266 18% 91%;
+    --sidebar-ring: 266 36% 42%;
 
     /* Custom tokens - White & Royal Violet */
     --church-orange: 266 36% 42%;
@@ -92,14 +92,14 @@ html {
     --input: 268 22% 22%;
     --ring: 266 42% 54%;
 
-    --sidebar-background: 268 32% 8%;
-    --sidebar-foreground: 266 20% 96%;
-    --sidebar-primary: 266 42% 54%;
+    --sidebar-background: 264 20% 11%;
+    --sidebar-foreground: 266 20% 94%;
+    --sidebar-primary: 266 48% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 268 26% 16%;
-    --sidebar-accent-foreground: 266 20% 96%;
-    --sidebar-border: 268 26% 16%;
-    --sidebar-ring: 266 42% 54%;
+    --sidebar-accent: 266 28% 18%;
+    --sidebar-accent-foreground: 266 30% 96%;
+    --sidebar-border: 266 20% 18%;
+    --sidebar-ring: 266 48% 60%;
   }
   .theme {
     --animate-marquee: marquee var(--duration) infinite linear;

@@ -13,37 +13,12 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Plus } from "lucide-react";
+import { GripVertical, Plus, Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/components/ui/alert-dialog";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/shared/components/ui/dialog";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
-import { Textarea } from "@/shared/components/ui/textarea";
-import {
-  useMinistries,
-  useMinistryMutations,
-} from "@/domains/ministries/hooks/useMinistries";
-import type { Ministry, MinistryInsert } from "@/domains/ministries/model/ministries.types";
+import { AdminPageHeader } from "@/admin/components/AdminPageHeader";
+import { DashboardSkeleton } from "@/admin/components/DashboardSkeleton";
+import { SortableMinistryCard } from "@/admin/ministries/components/SortableMinistryCard";
 import {
   CATEGORY_LABELS,
   DEFAULT_FORM_STATE,
@@ -56,8 +31,39 @@ import {
   SECTION_TITLES,
   TOAST_MESSAGES,
 } from "@/admin/ministries/ministries.constants";
+import {
+  useMinistries,
+  useMinistryMutations,
+} from "@/domains/ministries/hooks/useMinistries";
+import type {
+  Ministry,
+  MinistryInsert,
+} from "@/domains/ministries/model/ministries.types";
 import { ImageUpload } from "@/shared/components/media/ImageUpload";
-import { SortableMinistryCard } from "@/admin/ministries/components/SortableMinistryCard";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
+import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/shared/components/ui/dialog";
+import { Input } from "@/shared/components/ui/input";
+import { Label } from "@/shared/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { Textarea } from "@/shared/components/ui/textarea";
 
 type MinistryForm = {
   name: string;
@@ -97,7 +103,6 @@ export function AdminMinistriesPage() {
         await updateMinistry.mutateAsync({ id: editing.id, ...form });
         toast.success(TOAST_MESSAGES.UPDATED_SUCCESS);
       } else {
-        // Get max sort order for the new item to put it at the end
         const currentMaxSort = ministries?.length
           ? Math.max(...ministries.map((m) => m.sort_order || 0))
           : 0;
@@ -147,24 +152,10 @@ export function AdminMinistriesPage() {
     const { active, over } = event;
     if (!over || active.id === over.id || !ministries) return;
 
-    const oldIndex = ministries.findIndex((m) => m.id === active.id);
-    const newIndex = ministries.findIndex((m) => m.id === over.id);
-
-    // Optimistic update logic could go here, but for now we'll just trigger the mutation
-    const newOrder = arrayMove(ministries, oldIndex, newIndex);
-
-    // We need to re-assign sort_orders based on the new array order
-    // Note: We are reordering the ENTIRE list, but visually we might be dragging within a category.
-    // However, if we want to allow dragging BETWEEN categories, we need to handle that.
-    // For simplicity, let's assume we just update the sort_order of the items based on the new list.
-    // Accessing the sub-lists might be safer if we only allow sorting WITHIN categories.
-    // Let's implement sorting WITHIN categories for now.
-
-    // Check if both items are in the same category
     const activeItem = ministries.find((m) => m.id === active.id);
     const overItem = ministries.find((m) => m.id === over.id);
 
-    if (activeItem?.category !== overItem?.category) return; // Don't allow cross-category dragging for now
+    if (activeItem?.category !== overItem?.category) return;
 
     const categoryItems = ministries.filter(
       (m) => m.category === activeItem?.category
@@ -182,182 +173,226 @@ export function AdminMinistriesPage() {
     updateSortOrder.mutate(updates);
   };
 
+  if (isLoading) {
+    return <DashboardSkeleton cards={3} rows={2} showStatCards={false} />;
+  }
+
   const churchMinistries =
-    ministries?.filter((m) => m.category === MINISTRY_CATEGORIES.MINISTRY || !m.category) || [];
-  const outreaches = ministries?.filter((m) => m.category === MINISTRY_CATEGORIES.OUTREACH) || [];
+    ministries?.filter(
+      (m) => m.category === MINISTRY_CATEGORIES.MINISTRY || !m.category
+    ) || [];
+  const outreaches =
+    ministries?.filter((m) => m.category === MINISTRY_CATEGORIES.OUTREACH) ||
+    [];
 
   return (
     <div className="max-w-full space-y-6 overflow-x-hidden pb-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="break-words font-bold font-display text-xl md:text-2xl">
-            {SECTION_TITLES.MAIN_TITLE}
-          </h2>
-          <p className="text-muted-foreground text-sm md:text-base">
-            {SECTION_TITLES.MAIN_DESCRIPTION}
-          </p>
-        </div>
-        <Dialog
-          onOpenChange={(o) => {
-            setOpen(o);
-            if (!o) resetForm();
-          }}
-          open={open}
-        >
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Add New
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle className="text-base md:text-lg">
-                {editing ? FORM_FIELDS.DIALOG_TITLE_EDIT : FORM_FIELDS.DIALOG_TITLE_ADD}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label className="text-xs md:text-sm">{FORM_FIELDS.CATEGORY_LABEL}</Label>
-                <RadioGroup
-                  className="flex gap-4"
-                  onValueChange={(v: typeof MINISTRY_CATEGORIES[keyof typeof MINISTRY_CATEGORIES]) =>
-                    setForm({ ...form, category: v })
-                  }
-                  value={form.category}
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem id="cat-ministry" value={MINISTRY_CATEGORIES.MINISTRY} />
-                    <Label className="text-xs md:text-sm" htmlFor="cat-ministry">{CATEGORY_LABELS.ministry}</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem id="cat-outreach" value={MINISTRY_CATEGORIES.OUTREACH} />
-                    <Label className="text-xs md:text-sm" htmlFor="cat-outreach">{CATEGORY_LABELS.outreach}</Label>
-                  </div>
-                </RadioGroup>
-              </div>
-
-              <Input
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder={FORM_FIELDS.NAME_PLACEHOLDER}
-                value={form.name}
-              />
-              <Textarea
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
-                placeholder={FORM_FIELDS.DESCRIPTION_PLACEHOLDER}
-                value={form.description}
-              />
-              <Input
-                onChange={(e) => setForm({ ...form, leader: e.target.value })}
-                placeholder={FORM_FIELDS.LEADER_PLACEHOLDER}
-                value={form.leader}
-              />
-              <Input
-                onChange={(e) =>
-                  setForm({ ...form, meeting_time: e.target.value })
-                }
-                placeholder={FORM_FIELDS.MEETING_TIME_PLACEHOLDER}
-                value={form.meeting_time}
-              />
-              <div>
-                <Label className="mb-2 block text-xs md:text-sm">{FORM_FIELDS.IMAGE_LABEL}</Label>
-                <ImageUpload
-                  folder={IMAGE_UPLOAD_CONFIG.FOLDER}
-                  onChange={(url) => setForm({ ...form, image_url: url })}
-                  value={form.image_url}
-                />
-              </div>
-              <Button className="w-full text-xs md:text-sm" onClick={handleSave}>
-                Save
+      <AdminPageHeader
+        actions={
+          <Dialog
+            onOpenChange={(o) => {
+              setOpen(o);
+              if (!o) resetForm();
+            }}
+            open={open}
+          >
+            <DialogTrigger asChild>
+              <Button className="w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Ministry
               </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+            </DialogTrigger>
+            <DialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-xl">
+              <DialogHeader>
+                <DialogTitle className="font-display text-xl">
+                  {editing
+                    ? FORM_FIELDS.DIALOG_TITLE_EDIT
+                    : FORM_FIELDS.DIALOG_TITLE_ADD}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 pt-1">
+                <div className="space-y-2">
+                  <Label className="text-sm">{FORM_FIELDS.CATEGORY_LABEL}</Label>
+                  <RadioGroup
+                    className="flex flex-wrap gap-4"
+                    onValueChange={(
+                      v: (typeof MINISTRY_CATEGORIES)[keyof typeof MINISTRY_CATEGORIES]
+                    ) => setForm({ ...form, category: v })}
+                    value={form.category}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem
+                        id="cat-ministry"
+                        value={MINISTRY_CATEGORIES.MINISTRY}
+                      />
+                      <Label className="text-sm" htmlFor="cat-ministry">
+                        {CATEGORY_LABELS.ministry}
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem
+                        id="cat-outreach"
+                        value={MINISTRY_CATEGORIES.OUTREACH}
+                      />
+                      <Label className="text-sm" htmlFor="cat-outreach">
+                        {CATEGORY_LABELS.outreach}
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="ministry-name">Name *</Label>
+                  <Input
+                    id="ministry-name"
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder={FORM_FIELDS.NAME_PLACEHOLDER}
+                    value={form.name}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ministry-desc">Description</Label>
+                  <Textarea
+                    id="ministry-desc"
+                    onChange={(e) =>
+                      setForm({ ...form, description: e.target.value })
+                    }
+                    placeholder={FORM_FIELDS.DESCRIPTION_PLACEHOLDER}
+                    rows={3}
+                    value={form.description}
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="ministry-leader">Leader</Label>
+                    <Input
+                      id="ministry-leader"
+                      onChange={(e) =>
+                        setForm({ ...form, leader: e.target.value })
+                      }
+                      placeholder={FORM_FIELDS.LEADER_PLACEHOLDER}
+                      value={form.leader}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="ministry-time">Meeting Schedule</Label>
+                    <Input
+                      id="ministry-time"
+                      onChange={(e) =>
+                        setForm({ ...form, meeting_time: e.target.value })
+                      }
+                      placeholder={FORM_FIELDS.MEETING_TIME_PLACEHOLDER}
+                      value={form.meeting_time}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>{FORM_FIELDS.IMAGE_LABEL}</Label>
+                  <ImageUpload
+                    folder={IMAGE_UPLOAD_CONFIG.FOLDER}
+                    onChange={(url) => setForm({ ...form, image_url: url })}
+                    value={form.image_url}
+                  />
+                </div>
+                <Button className="w-full" onClick={handleSave}>
+                  Save
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        }
+        badge={ministries ? `${ministries.length} active` : undefined}
+        description={SECTION_TITLES.MAIN_DESCRIPTION}
+        icon={Users}
+        title={SECTION_TITLES.MAIN_TITLE}
+      />
+
+      <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 text-muted-foreground text-xs shadow-2xs">
+        <GripVertical className="h-4 w-4 shrink-0 text-primary" />
+        <span>
+          Drag cards using the grip handle to adjust the display order within
+          each category.
+        </span>
       </div>
 
-      {isLoading ? (
-        <div className="flex items-center justify-center p-8">
-          <div className="h-8 w-8 animate-spin rounded-full border-primary border-b-2" />
-        </div>
-      ) : (
-        <DndContext
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-          sensors={sensors}
-        >
-          <div className="space-y-8">
-            <section>
-              <h3 className="mb-3 font-display font-semibold text-base md:mb-4 md:text-lg">
-                {SECTION_TITLES.CHURCH_MINISTRIES}
-              </h3>
-              <SortableContext
-                items={churchMinistries.map((m) => m.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {churchMinistries.map((m) => (
-                    <SortableMinistryCard
-                      key={m.id}
-                      ministry={m}
-                      onDelete={handleDeleteClick}
-                      onEdit={openEdit}
-                    />
-                  ))}
-                  {churchMinistries.length === 0 && (
-                    <p className="col-span-full text-muted-foreground text-sm md:text-base">
-                      {EMPTY_STATES.NO_CHURCH_MINISTRIES}
-                    </p>
-                  )}
-                </div>
-              </SortableContext>
-            </section>
+      <DndContext
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        sensors={sensors}
+      >
+        <Tabs className="space-y-5" defaultValue="all">
+          <TabsList className="inline-flex h-10 w-full justify-start overflow-x-auto rounded-xl border border-border/70 bg-card p-1 shadow-2xs sm:w-auto">
+            <TabsTrigger className="rounded-lg text-xs sm:text-sm" value="all">
+              All ({ministries?.length || 0})
+            </TabsTrigger>
+            <TabsTrigger
+              className="rounded-lg text-xs sm:text-sm"
+              value="ministries"
+            >
+              {SECTION_TITLES.CHURCH_MINISTRIES} ({churchMinistries.length})
+            </TabsTrigger>
+            <TabsTrigger
+              className="rounded-lg text-xs sm:text-sm"
+              value="outreaches"
+            >
+              {SECTION_TITLES.OUTREACHES} ({outreaches.length})
+            </TabsTrigger>
+          </TabsList>
 
-            <section>
-              <h3 className="mb-3 font-display font-semibold text-base md:mb-4 md:text-lg">
-                {SECTION_TITLES.OUTREACHES}
-              </h3>
-              <SortableContext
-                items={outreaches.map((m) => m.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {outreaches.map((m) => (
-                    <SortableMinistryCard
-                      key={m.id}
-                      ministry={m}
-                      onDelete={handleDeleteClick}
-                      onEdit={openEdit}
-                    />
-                  ))}
-                  {outreaches.length === 0 && (
-                    <p className="col-span-full text-muted-foreground text-sm md:text-base">
-                      {EMPTY_STATES.NO_OUTREACHES}
-                    </p>
-                  )}
-                </div>
-              </SortableContext>
-            </section>
-          </div>
-        </DndContext>
-      )}
+          <TabsContent className="space-y-8" value="all">
+            <MinistrySectionGrid
+              emptyText={EMPTY_STATES.NO_CHURCH_MINISTRIES}
+              items={churchMinistries}
+              onDelete={handleDeleteClick}
+              onEdit={openEdit}
+              title={SECTION_TITLES.CHURCH_MINISTRIES}
+            />
+            <MinistrySectionGrid
+              emptyText={EMPTY_STATES.NO_OUTREACHES}
+              items={outreaches}
+              onDelete={handleDeleteClick}
+              onEdit={openEdit}
+              title={SECTION_TITLES.OUTREACHES}
+            />
+          </TabsContent>
+
+          <TabsContent value="ministries">
+            <MinistrySectionGrid
+              emptyText={EMPTY_STATES.NO_CHURCH_MINISTRIES}
+              items={churchMinistries}
+              onDelete={handleDeleteClick}
+              onEdit={openEdit}
+              title={SECTION_TITLES.CHURCH_MINISTRIES}
+            />
+          </TabsContent>
+
+          <TabsContent value="outreaches">
+            <MinistrySectionGrid
+              emptyText={EMPTY_STATES.NO_OUTREACHES}
+              items={outreaches}
+              onDelete={handleDeleteClick}
+              onEdit={openEdit}
+              title={SECTION_TITLES.OUTREACHES}
+            />
+          </TabsContent>
+        </Tabs>
+      </DndContext>
 
       <AlertDialog
         onOpenChange={(open) => !open && setDeleteId(null)}
         open={!!deleteId}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-base md:text-lg">{DELETE_CONFIRMATION.TITLE}</AlertDialogTitle>
-            <AlertDialogDescription className="text-xs md:text-sm">
+            <AlertDialogTitle>{DELETE_CONFIRMATION.TITLE}</AlertDialogTitle>
+            <AlertDialogDescription>
               {DELETE_CONFIRMATION.DESCRIPTION}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="text-xs md:text-sm">{DELETE_CONFIRMATION.CANCEL}</AlertDialogCancel>
+            <AlertDialogCancel>{DELETE_CONFIRMATION.CANCEL}</AlertDialogCancel>
             <AlertDialogAction
-              className="text-xs md:text-sm bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={confirmDelete}
             >
               {DELETE_CONFIRMATION.DELETE}
@@ -366,5 +401,52 @@ export function AdminMinistriesPage() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+function MinistrySectionGrid({
+  title,
+  items,
+  emptyText,
+  onEdit,
+  onDelete,
+}: {
+  title: string;
+  items: Ministry[];
+  emptyText: string;
+  onEdit: (m: Ministry) => void;
+  onDelete: (id: string) => void;
+}) {
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center gap-2">
+        <h3 className="font-display font-semibold text-base sm:text-lg">
+          {title}
+        </h3>
+        <Badge className="rounded-full text-xs" variant="secondary">
+          {items.length}
+        </Badge>
+      </div>
+      <SortableContext
+        items={items.map((m) => m.id)}
+        strategy={verticalListSortingStrategy}
+      >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {items.map((m) => (
+            <SortableMinistryCard
+              key={m.id}
+              ministry={m}
+              onDelete={onDelete}
+              onEdit={onEdit}
+            />
+          ))}
+          {items.length === 0 && (
+            <p className="col-span-full rounded-xl border border-border/70 border-dashed bg-card/60 py-8 text-center text-muted-foreground text-sm">
+              {emptyText}
+            </p>
+          )}
+        </div>
+      </SortableContext>
+    </section>
   );
 }
