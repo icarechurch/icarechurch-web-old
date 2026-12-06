@@ -7,10 +7,13 @@ const jsonHeaders = {
 };
 
 export function ok<T>(data: T, status = 200): Response {
-  return new Response(JSON.stringify({ data }), {
-    status,
-    headers: jsonHeaders,
-  });
+  return new Response(
+    JSON.stringify({ data: data === undefined ? null : data }),
+    {
+      status,
+      headers: jsonHeaders,
+    },
+  );
 }
 
 export function fail(
