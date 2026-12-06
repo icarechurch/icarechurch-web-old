@@ -53,6 +53,15 @@ Deno.test("returns stable success and error envelopes", async () => {
   }
 });
 
+Deno.test("serializes undefined ok() payloads as data: null", async () => {
+  const success = await ok(undefined);
+  const body = await success.json();
+
+  if (!("data" in body) || body.data !== null) {
+    throw new Error("Expected ok(undefined) to serialize as { data: null }");
+  }
+});
+
 Deno.test("exposes typed HTTP errors for request handlers", () => {
   const error = new HttpError(401, "UNAUTHORIZED", "Sign in required");
 
