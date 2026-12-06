@@ -7,7 +7,7 @@ export const careItems = [
     title: "Connect to Christ",
     description:
       "Build a personal relationship with Jesus through prayer, worship, and scripture.",
-    color: "from-church-gold to-amber-500",
+    color: "from-church-orange to-church-navy",
   },
   {
     icon: Users,
@@ -15,7 +15,7 @@ export const careItems = [
     title: "Affiliate to Cell",
     description:
       "Join a small group where you can grow, share, and be supported by others.",
-    color: "from-church-gold to-amber-500",
+    color: "from-church-orange to-church-navy",
   },
   {
     icon: Building2,
@@ -23,7 +23,7 @@ export const careItems = [
     title: "Raise to Church",
     description:
       "Become an active member of our church family and grow in your faith journey.",
-    color: "from-church-gold to-amber-500",
+    color: "from-church-orange to-church-navy",
   },
   {
     icon: Handshake,
@@ -31,6 +31,6 @@ export const careItems = [
     title: "Engage to Community",
     description:
       "Serve and impact your community by using your gifts to bless others.",
-    color: "from-church-gold to-amber-500",
+    color: "from-church-orange to-church-navy",
   },
 ];

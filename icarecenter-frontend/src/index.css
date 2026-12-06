@@ -16,90 +16,90 @@ html {
 
   :root {
     --background: 0 0% 100%;
-    --foreground: 220 20% 15%;
+    --foreground: 268 24% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 15%;
+    --card-foreground: 268 24% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 15%;
+    --popover-foreground: 268 24% 15%;
 
-    --primary: 24 95% 53%;
+    --primary: 266 36% 42%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 220 20% 15%;
+    --secondary: 266 24% 96%;
+    --secondary-foreground: 268 24% 15%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 266 20% 96%;
+    --muted-foreground: 266 12% 45%;
 
-    --accent: 24 95% 53%;
+    --accent: 266 36% 42%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 90%;
-    --input: 220 14% 90%;
-    --ring: 24 95% 53%;
+    --border: 266 18% 90%;
+    --input: 266 18% 90%;
+    --ring: 266 36% 42%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 220 20% 15%;
-    --sidebar-foreground: 220 14% 96%;
-    --sidebar-primary: 24 95% 53%;
+    --sidebar-background: 268 38% 18%;
+    --sidebar-foreground: 266 24% 96%;
+    --sidebar-primary: 266 42% 54%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 22%;
-    --sidebar-accent-foreground: 220 14% 96%;
-    --sidebar-border: 220 20% 22%;
-    --sidebar-ring: 24 95% 53%;
+    --sidebar-accent: 268 32% 25%;
+    --sidebar-accent-foreground: 266 24% 96%;
+    --sidebar-border: 268 30% 26%;
+    --sidebar-ring: 266 42% 54%;
 
-    /* Custom tokens */
-    --church-orange: 24 95% 53%;
-    --church-orange-dark: 24 95% 45%;
-    --church-teal: 180 40% 40%;
-    --church-gold: 45 90% 55%;
-    --church-cream: 40 30% 97%;
-    --church-navy: 220 90% 20%;
+    /* Custom tokens - White & Royal Violet */
+    --church-orange: 266 36% 42%;
+    --church-orange-dark: 266 38% 33%;
+    --church-teal: 256 32% 52%;
+    --church-gold: 262 60% 88%;
+    --church-cream: 265 40% 97%;
+    --church-navy: 268 38% 24%;
   }
 
   .dark {
-    --background: 220 20% 10%;
-    --foreground: 220 14% 96%;
+    --background: 268 30% 10%;
+    --foreground: 266 20% 96%;
 
-    --card: 220 20% 13%;
-    --card-foreground: 220 14% 96%;
+    --card: 268 28% 13%;
+    --card-foreground: 266 20% 96%;
 
-    --popover: 220 20% 13%;
-    --popover-foreground: 220 14% 96%;
+    --popover: 268 28% 13%;
+    --popover-foreground: 266 20% 96%;
 
-    --primary: 24 95% 53%;
+    --primary: 266 42% 54%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 20% 18%;
-    --secondary-foreground: 220 14% 96%;
+    --secondary: 268 24% 18%;
+    --secondary-foreground: 266 20% 96%;
 
-    --muted: 220 20% 18%;
-    --muted-foreground: 220 10% 60%;
+    --muted: 268 24% 18%;
+    --muted-foreground: 266 12% 65%;
 
-    --accent: 24 95% 53%;
+    --accent: 266 42% 54%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 20% 22%;
-    --input: 220 20% 22%;
-    --ring: 24 95% 53%;
+    --border: 268 22% 22%;
+    --input: 268 22% 22%;
+    --ring: 266 42% 54%;
 
-    --sidebar-background: 220 20% 8%;
-    --sidebar-foreground: 220 14% 96%;
-    --sidebar-primary: 24 95% 53%;
+    --sidebar-background: 268 32% 8%;
+    --sidebar-foreground: 266 20% 96%;
+    --sidebar-primary: 266 42% 54%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 15%;
-    --sidebar-accent-foreground: 220 14% 96%;
-    --sidebar-border: 220 20% 15%;
-    --sidebar-ring: 24 95% 53%;
+    --sidebar-accent: 268 26% 16%;
+    --sidebar-accent-foreground: 266 20% 96%;
+    --sidebar-border: 268 26% 16%;
+    --sidebar-ring: 266 42% 54%;
   }
   .theme {
     --animate-marquee: marquee var(--duration) infinite linear;
@@ -136,7 +136,7 @@ html {
   }
 
   .text-gradient {
-    @apply bg-gradient-to-r from-primary to-orange-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary to-church-navy bg-clip-text text-transparent;
   }
 
   .hero-gradient {
