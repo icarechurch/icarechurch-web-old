@@ -1,14 +1,39 @@
 import { ArrowDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useChurchInfo } from "@/domains/church-info/hooks/useChurchInfo";
-import { Link } from "@/shared/navigation";
 import { Layout } from "@/shared/components/layout/Layout";
 import { Button } from "@/shared/components/ui/button";
+import { Link } from "@/shared/navigation";
 import { createChurchStructuredData } from "@/shared/seo/organization-structured-data";
 import { EventPopup } from "@/user/home/components/EventPopup";
 import { CareGrid } from "@/user/ministries/components/CareGrid";
 
+const HERO_BACKGROUND_IMAGES = [
+  {
+    alt: "Worship leader singing during church service",
+    src: "/hero-worship-1.jpg",
+  },
+  {
+    alt: "Congregant raising hands in worship",
+    src: "/hero-worship-2.jpg",
+  },
+] as const;
+
+const HERO_IMAGE_ROTATION_MS = 5000;
+
 const Index = () => {
   const { data: churchInfo } = useChurchInfo();
+  const [activeHeroImageIndex, setActiveHeroImageIndex] = useState(0);
+
+  useEffect(() => {
+    const rotationTimer = setInterval(() => {
+      setActiveHeroImageIndex(
+        (currentIndex) => (currentIndex + 1) % HERO_BACKGROUND_IMAGES.length
+      );
+    }, HERO_IMAGE_ROTATION_MS);
+
+    return () => clearInterval(rotationTimer);
+  }, []);
 
   const handleScrollToAbout = () => {
     const aboutSection = document.getElementById("about");
@@ -29,8 +54,28 @@ const Index = () => {
         className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-church-navy via-church-navy/95 to-church-gold/20"
         id="hero"
       >
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1920')] bg-center bg-cover opacity-40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-church-navy/90 via-black/45 to-black/35" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          {HERO_BACKGROUND_IMAGES.map((image, index) => {
+            const isActive = index === activeHeroImageIndex;
+            return (
+              <img
+                alt={image.alt}
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 motion-reduce:transition-none ${
+                  isActive ? "opacity-40" : "opacity-0"
+                }`}
+                data-hero-active={isActive ? "true" : "false"}
+                decoding="async"
+                key={image.src}
+                loading="eager"
+                src={image.src}
+              />
+            );
+          })}
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-church-navy/90 via-black/45 to-black/35" />
 
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 pt-20 pb-8 sm:px-6 lg:px-8">
           <div className="my-auto max-w-4xl py-12">
